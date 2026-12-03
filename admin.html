@@ -179,6 +179,25 @@
   }
   th { background: #e2e8f0; color: var(--primary-dark); white-space: nowrap; }
 
+  /* Wider, easy-to-type Roll Number and Name boxes on mobile */
+  .mat-roll, .m-roll {
+    min-width: 82px !important;
+    width: 82px !important;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 10px 6px;
+  }
+  .mat-name, .m-name {
+    min-width: 175px !important;
+    font-size: 0.95rem;
+  }
+  .mat-score, .m-written, .m-project, .m-oral {
+    min-width: 80px !important;
+    text-align: center;
+    font-size: 0.95rem;
+  }
+
   .list-row {
     display: flex;
     justify-content: space-between;
@@ -262,7 +281,6 @@
 </header>
 
 <div class="container">
-  <!-- LOCK SCREEN -->
   <div id="pinLockBox" class="card" style="max-width:420px; margin:40px auto;">
     <h3>Teacher Security Login</h3>
     <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">
@@ -275,10 +293,8 @@
     <button class="btn btn-primary" style="width:100%;" onclick="unlockAdmin()">Unlock Admin Dashboard</button>
   </div>
 
-  <!-- UNLOCKED DASHBOARD -->
   <div id="adminDashboard" class="hidden">
 
-    <!-- 1. MANAGE STUDENT MARKS (ALL SUBJECTS + SINGLE SUBJECT) -->
     <div class="card">
       <h3>1. Upload / Edit Student Marks (All Subjects Support)</h3>
       <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
@@ -322,10 +338,9 @@
         <div class="subject-chips" id="classSubjectChips"></div>
       </div>
 
-      <!-- MODE A: ALL SUBJECTS MATRIX ENTRY -->
       <div id="allSubjectsModeBox">
         <div style="background:#eff6ff; border:1px solid #bfdbfe; padding:10px 14px; border-radius:10px; font-size:0.84rem; color:var(--primary-dark); margin-bottom:10px;">
-          Enter total marks (out of 100) for every subject of each student below. When you click <strong>Save All Subjects Live</strong>, the complete marksheet with Grand Total & Percentage updates instantly!
+          Enter Roll No., Student Name, and marks (out of 100) for every subject below. Then click <strong>Save All Subjects Live</strong>!
         </div>
 
         <div class="table-wrap">
@@ -341,7 +356,6 @@
         </div>
       </div>
 
-      <!-- MODE B: SINGLE SUBJECT DETAILED ENTRY (WRITTEN + PROJECT + ORAL) -->
       <div id="singleSubjectModeBox" class="hidden">
         <div class="form-group" style="max-width:340px;">
           <label>Select Subject to Edit</label>
@@ -352,7 +366,7 @@
           <table>
             <thead>
               <tr>
-                <th style="width:85px;">Roll No</th>
+                <th style="width:90px;">Roll No</th>
                 <th>Student Name</th>
                 <th style="width:95px;">Written (80)</th>
                 <th style="width:90px;">Project (10)</th>
@@ -372,7 +386,6 @@
       </div>
     </div>
 
-    <!-- 2. MANAGE NOTICES -->
     <div class="card">
       <h3>2. Post & Manage Live Notices</h3>
       <div class="grid-2">
@@ -393,7 +406,6 @@
       <div id="adminNoticeList" style="margin-top:14px;"></div>
     </div>
 
-    <!-- 3. UPLOAD & MANAGE PHOTOS -->
     <div class="card">
       <h3>3. Upload & Manage School Photos (Front View & Gallery)</h3>
       <div class="grid-2">
@@ -410,7 +422,6 @@
       <div class="thumb-grid" id="adminPhotoGrid"></div>
     </div>
 
-    <!-- 4. MANAGE TEACHERS WITH PHOTO -->
     <div class="card">
       <h3>4. Add / Remove Faculty Members (with Photo)</h3>
       <div class="grid-2">
@@ -571,7 +582,11 @@ async function savePath(path, payload) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   });
-  if (!res.ok) throw new Error("Save failed");
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    showToast("Database Save Error! Check Firebase Rules.");
+    throw new Error("Save failed: " + errText);
+  }
 }
 
 function getSubjectsForClass(clsKey) {
@@ -666,7 +681,6 @@ async function removeSubjectFromClass(index) {
   showToast(`Removed "${removed}" from subject list.`);
 }
 
-// MODE A: ALL SUBJECTS MATRIX
 function loadAllSubjectsMatrix() {
   const clsKey = sanitizeKey(document.getElementById("adminMarksClass").value);
   const subjects = getSubjectsForClass(clsKey);
@@ -675,8 +689,8 @@ function loadAllSubjectsMatrix() {
 
   thead.innerHTML = `
     <tr>
-      <th style="width:72px;">Roll</th>
-      <th style="min-width:150px;">Student Name</th>
+      <th style="width:90px;">Roll No</th>
+      <th style="min-width:175px;">Student Name</th>
       ${subjects.map(s => `<th style="min-width:92px;">${escapeHtml(s)}<br><span style="font-weight:500; font-size:0.74rem;">(100)</span></th>`).join("")}
       <th style="width:90px;">Grand Total</th>
       <th style="width:70px;">%</th>
@@ -735,8 +749,8 @@ function addAllSubjectStudentRow(roll = "", name = "", scores = {}) {
   const pct = maxMarks > 0 ? ((totalSum / maxMarks) * 100).toFixed(1) + "%" : "0%";
 
   tr.innerHTML = `
-    <td><input type="text" class="mat-roll" value="${escapeHtml(roll)}" placeholder="01"></td>
-    <td><input type="text" class="mat-name" value="${escapeHtml(name)}" placeholder="Student Name"></td>
+    <td><input type="text" class="mat-roll" autocomplete="off" value="${escapeHtml(roll)}" placeholder="01"></td>
+    <td><input type="text" class="mat-name" autocomplete="off" value="${escapeHtml(name)}" placeholder="Student Name"></td>
     ${cellsHtml}
     <td class="mat-total" style="font-weight:800; color:var(--primary);">${totalSum} / ${maxMarks}</td>
     <td class="mat-pct" style="font-weight:700;">${pct}</td>
@@ -813,7 +827,6 @@ async function saveAllSubjectsLive() {
   showToast(`Saved all subjects for ${studentCount} students in ${clsRaw}!`);
 }
 
-// MODE B: SINGLE SUBJECT DETAILED ENTRY
 function loadSingleSubjectEditor() {
   const clsKey = sanitizeKey(document.getElementById("adminMarksClass").value);
   const subjRaw = document.getElementById("singleSubjectSelect").value || "Mathematics";
@@ -832,8 +845,8 @@ function addSingleStudentRow(roll = "", name = "", written = "", project = "", o
   const tbody = document.getElementById("marksEditorBody");
   const tr = document.createElement("tr");
   tr.innerHTML = `
-    <td><input type="text" class="m-roll" value="${escapeHtml(roll)}" placeholder="01"></td>
-    <td><input type="text" class="m-name" value="${escapeHtml(name)}" placeholder="Student Name"></td>
+    <td><input type="text" class="m-roll" autocomplete="off" value="${escapeHtml(roll)}" placeholder="01"></td>
+    <td><input type="text" class="m-name" autocomplete="off" value="${escapeHtml(name)}" placeholder="Student Name"></td>
     <td><input type="number" class="m-written" min="0" max="80" value="${escapeHtml(written)}" oninput="updateRowTotal(this)"></td>
     <td><input type="number" class="m-project" min="0" max="10" value="${escapeHtml(project)}" oninput="updateRowTotal(this)"></td>
     <td><input type="number" class="m-oral" min="0" max="10" value="${escapeHtml(oral)}" oninput="updateRowTotal(this)"></td>
@@ -929,7 +942,6 @@ function renderAdminViews() {
   onClassChange();
 }
 
-// 2. Notices
 async function publishLiveNotice() {
   const title = document.getElementById("newNoticeTitle").value.trim();
   const date = document.getElementById("newNoticeDate").value.trim() || new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
@@ -953,7 +965,6 @@ async function deleteLiveNotice(id) {
   showToast("Notice deleted.");
 }
 
-// 3. Photos
 function uploadLivePhoto() {
   const fileInput = document.getElementById("photoFileInput");
   const caption = document.getElementById("photoCaptionInput").value.trim() || "SAIEC Campus Activity";
@@ -984,7 +995,6 @@ async function deleteLivePhoto(id) {
   showToast("Photo deleted.");
 }
 
-// 4. Teachers with Photo
 async function saveTeacherRecord(name, role, subjects, photoData) {
   liveData.teachers.push({
     id: "t_" + Date.now(),

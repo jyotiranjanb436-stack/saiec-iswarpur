@@ -124,7 +124,6 @@
     background: var(--success);
   }
 
-  /* MODERN STYLISH FRONT HERO WITH SCHOOL PHOTO */
   .hero-modern {
     position: relative;
     min-height: 540px;
@@ -295,7 +294,6 @@
     margin-bottom: 6px;
   }
 
-  /* Teacher Card with Photo */
   .teacher-card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -480,7 +478,6 @@
   </div>
 </header>
 
-<!-- MODERN STYLISH FRONT HERO WITH SCHOOL PHOTO -->
 <section class="hero-modern">
   <img
     id="heroSchoolPhoto"
@@ -511,7 +508,6 @@
   </div>
 </section>
 
-<!-- ABOUT & ACADEMICS -->
 <section class="container" id="about">
   <div class="section-head">
     <h3>About Our Institution</h3>
@@ -535,7 +531,6 @@
   </div>
 </section>
 
-<!-- NOTICE BOARD (READ ONLY FOR STUDENTS) -->
 <section class="container" id="notices" style="padding-top:10px;">
   <div class="section-head">
     <h3>Notice Board (ସୂଚନା ପଟ୍ଟ)</h3>
@@ -546,7 +541,6 @@
   </div>
 </section>
 
-<!-- TEACHERS DIRECTORY WITH PHOTO -->
 <section class="container" id="teachers" style="padding-top:10px;">
   <div class="section-head">
     <h3>Our Faculty Members (ଶିକ୍ଷକ ମଣ୍ଡଳୀ)</h3>
@@ -555,7 +549,6 @@
   <div class="grid-3" id="teacherGrid">Loading faculty...</div>
 </section>
 
-<!-- PHOTO GALLERY (READ ONLY FOR STUDENTS) -->
 <section class="container" id="gallery" style="padding-top:10px;">
   <div class="section-head">
     <h3>School Photo Gallery (ଫଟୋ ଗ୍ୟାଲେରୀ)</h3>
@@ -564,7 +557,6 @@
   <div class="grid-3" id="galleryGrid">Loading photos...</div>
 </section>
 
-<!-- STUDENT RESULTS (READ & PRINT ONLY) -->
 <section class="container" id="results" style="padding-top:10px;">
   <div class="section-head">
     <h3>Student Result Portal</h3>
@@ -598,10 +590,13 @@
       </div>
       <div class="form-group">
         <label>Enter Roll Number</label>
-        <input type="text" id="resRollInput" placeholder="e.g. 01 or 1" />
+        <input type="text" id="resRollInput" autocomplete="off" placeholder="e.g. 01 or 1" />
       </div>
     </div>
-    <button class="btn btn-primary" onclick="searchStudentResult()">View Marksheet</button>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <button class="btn btn-primary" onclick="searchStudentResult()">View Marksheet</button>
+      <button class="btn btn-white" style="border:1.5px solid var(--border);" onclick="fetchLiveDatabase().then(()=>showToast('Latest marks synced!'))">Refresh Marks</button>
+    </div>
     <div id="marksheetOutput"></div>
   </div>
 </section>
@@ -780,7 +775,7 @@ function searchStudentResult() {
   const clsRaw = document.getElementById("resClassSelect").value;
   const cls = sanitizeKey(clsRaw);
   const subjFilter = document.getElementById("resSubjectSelect").value;
-  const rollInput = document.getElementById("resRollInput").value.trim().replace(/^0+/, "");
+  const rollInput = document.getElementById("resRollInput").value.trim().replace(/^0+/, "").toLowerCase();
   const out = document.getElementById("marksheetOutput");
 
   if (!rollInput) {
@@ -801,7 +796,7 @@ function searchStudentResult() {
   for (const [subjKey, list] of Object.entries(classData)) {
     if (subjFilter !== "ALL" && subjKey !== subjFilter) continue;
     if (!Array.isArray(list)) continue;
-    const found = list.find(item => String(item.roll || "").trim().replace(/^0+/, "") === rollInput);
+    const found = list.find(item => String(item.roll || "").trim().replace(/^0+/, "").toLowerCase() === rollInput);
     if (found) {
       if (!studentName && found.name) studentName = found.name;
       if (found.roll) displayRoll = found.roll;
