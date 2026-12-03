@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SAIEC, ISWARPUR — Sri Aurobindo Integral Education Centre (Estd. 2003)</title>
+<meta name="description" content="Official Website of Sri Aurobindo Integral Education Centre (SAIEC), Iswarpur, Balasore, Odisha (Estd. 2003). Student Results, Live Notice Board, Faculty Directory, Photo Gallery & Academics." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-dark: #172554;
+    --accent: #d97706;
+    --accent-light: #fef3c7;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --success: #059669;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Oriya', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  a { text-decoration: none; color: inherit; }
+
+  /* Header & Navbar */
+  .top-bar {
+    background: var(--primary-dark);
+    color: #e2e8f0;
+    font-size: 0.82rem;
+    padding: 6px 16px;
+    text-align: center;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(15,23,42,0.05);
+  }
+  .nav-wrap {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), #3b82f6);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1.2;
+  }
+  .brand p {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  nav a {
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--muted);
+    transition: 0.2s;
+  }
+  nav a:hover {
+    background: #eff6ff;
+    color: var(--primary);
+  }
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    color: var(--success);
+    border: 1px solid #a7f3d0;
+  }
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, #2563eb 100%);
+    color: #fff;
+    padding: 52px 16px;
+    text-align: center;
+  }
+  .hero-inner {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+  .estd-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .hero h2 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .hero .odia-sub {
+    font-size: 1.08rem;
+    color: #fde68a;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .hero p {
+    color: #dbeafe;
+    font-size: 0.98rem;
+    margin-bottom: 24px;
+  }
+  .hero-btns {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    border: none;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .btn-amber { background: var(--accent); color: #fff; }
+  .btn-amber:hover { background: #b45309; }
+  .btn-white { background: #fff; color: var(--primary); }
+  .btn-white:hover { background: #f1f5f9; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-danger { background: #fee2e2; color: var(--danger); padding: 6px 12px; font-size: 0.8rem; }
+  .btn-danger:hover { background: #fecaca; }
+
+  /* Sections */
+  .container {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 40px 16px;
+  }
+  .section-head {
+    margin-bottom: 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .section-head h3 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--primary);
+  }
+  .section-head p {
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  /* Grid & Cards */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.03);
+  }
+  .card h4 {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 8px;
+  }
+
+  /* Notice Board */
+  .notice-item {
+    border-left: 4px solid var(--accent);
+    background: #fffbeb;
+    padding: 16px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .notice-date {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #92400e;
+    background: var(--accent-light);
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  /* Forms & Tables */
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: var(--text);
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    background: #fff;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .table-wrap { overflow-x: auto; margin-top: 14px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  th, td {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  th { background: #f1f5f9; font-weight: 700; color: var(--primary-dark); }
+
+  /* Marksheet Card */
+  .marksheet {
+    border: 2px solid var(--primary);
+    border-radius: 14px;
+    padding: 22px;
+    background: #fff;
+    margin-top: 18px;
+  }
+  .ms-header {
+    text-align: center;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+
+  /* Gallery */
+  .gallery-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .gallery-card img {
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    display: block;
+    background: #e2e8f0;
+  }
+  .gallery-caption {
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Admin Bar */
+  .admin-panel {
+    background: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--primary-dark);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    z-index: 999;
+  }
+  footer {
+    background: var(--primary-dark);
+    color: #cbd5e1;
+    text-align: center;
+    padding: 28px 16px;
+    margin-top: 40px;
+    font-size: 0.88rem;
+  }
+  @media print {
+    header, .top-bar, .hero, .no-print, footer { display: none !important; }
+    .marksheet { border: 2px solid #000; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  Sri Aurobindo Integral Education Centre, Iswarpur, Balasore, Odisha • Estd. 2003
+</div>
+
+<header>
+  <div class="nav-wrap">
+    <div class="brand">
+      <div class="logo-badge">SAIEC</div>
+      <div>
+        <h1>SAIEC, ISWARPUR</h1>
+        <p>ଶ୍ରୀ ଅରବିନ୍ଦ ପୂର୍ଣ୍ଣାଙ୍ଗ ଶିକ୍ଷା କେନ୍ଦ୍ର, ଇଶ୍ୱରପୁର</p>
+      </div>
+    </div>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#academics">Academics</a>
+      <a href="#teachers">Teachers</a>
+      <a href="#notices">Notices</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#results">Results & Admin</a>
+    </nav>
+    <div class="sync-pill" id="syncStatus">
+      <span class="sync-dot"></span> Live Cloud Connected
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="estd-tag">ESTD. 2003 • INTEGRAL EDUCATION</div>
+    <h2>Sri Aurobindo Integral Education Centre</h2>
+    <div class="odia-sub">ଶ୍ରୀ ଅରବିନ୍ଦ ପୂର୍ଣ୍ଣାଙ୍ଗ ଶିକ୍ଷା କେନ୍ଦ୍ର, ଇଶ୍ୱରପୁର (ବାଲେଶ୍ୱର)</div>
+    <p>Nurturing young minds from Nursery to Class VIII through holistic physical, vital, mental, psychic, and spiritual education.</p>
+    <div class="hero-btns">
+      <a href="#results" class="btn btn-amber">Check Student Result</a>
+      <a href="#notices" class="btn btn-white">View Live Notices</a>
+      <a href="#results" onclick="switchMainTab('adminTab')" class="btn btn-white">Teacher Admin Login</a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT & ACADEMICS -->
+<section class="container" id="about">
+  <div class="section-head">
+    <div>
+      <h3>About Our Institution</h3>
+      <p>Dedicated to value-based integral education in Iswarpur since 2003</p>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h4>Our Vision & Mission</h4>
+      <p style="color:var(--muted); font-size:0.94rem;">
+        Established in <strong>2003</strong> at Iswarpur, Balasore, <strong>Sri Aurobindo Integral Education Centre (SAIEC)</strong> provides a disciplined, caring, and intellectually stimulating environment inspired by the educational philosophy of Sri Aurobindo and The Mother.
+      </p>
+    </div>
+    <div class="card" id="academics">
+      <h4>Academic Structure (Nursery – Class VIII)</h4>
+      <ul style="padding-left:18px; color:var(--muted); font-size:0.93rem;">
+        <li><strong>Pre-Primary:</strong> Nursery, LKG & UKG (Activity-based joyful learning)</li>
+        <li><strong>Primary Wing:</strong> Class I to Class V (Strong foundation in Odia, English, Math & EVS)</li>
+        <li><strong>Upper Primary:</strong> Class VI to Class VIII (Science, Mathematics, Social Studies, Computer, Sanskrit & Hindi)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- NOTICE BOARD -->
+<section class="container" id="notices" style="padding-top:10px;">
+  <div class="section-head">
+    <div>
+      <h3>Live Notice Board (ସୂଚନା ପଟ୍ଟ)</h3>
+      <p>Latest announcements & circulars for students and parents</p>
+    </div>
+    <button class="btn btn-primary no-print" onclick="goToAdminSection('noticeAdminBox')">+ Post / Edit Notice</button>
+  </div>
+  <div class="card">
+    <div id="noticeList">Loading live notices...</div>
+  </div>
+</section>
+
+<!-- TEACHERS DIRECTORY -->
+<section class="container" id="teachers" style="padding-top:10px;">
+  <div class="section-head">
+    <div>
+      <h3>Our Faculty Members (ଶିକ୍ଷକ ମଣ୍ଡଳୀ)</h3>
+      <p>Experienced and dedicated teachers guiding our students</p>
+    </div>
+    <button class="btn btn-outline no-print" onclick="goToAdminSection('teacherAdminBox')">+ Manage Teachers</button>
+  </div>
+  <div class="grid-3" id="teacherGrid">Loading faculty...</div>
+</section>
+
+<!-- PHOTO GALLERY -->
+<section class="container" id="gallery" style="padding-top:10px;">
+  <div class="section-head">
+    <div>
+      <h3>School Photo Gallery (ଫଟୋ ଗ୍ୟାଲେରୀ)</h3>
+      <p>Campus moments, science exhibitions, celebrations & activities</p>
+    </div>
+    <button class="btn btn-outline no-print" onclick="goToAdminSection('photoAdminBox')">+ Upload Photo</button>
+  </div>
+  <div class="grid-3" id="galleryGrid">Loading photos...</div>
+</section>
+
+<!-- RESULTS & LIVE ADMIN PORTAL -->
+<section class="container" id="results" style="padding-top:10px;">
+  <div class="section-head">
+    <div>
+      <h3>Student Results & Teacher Control Panel</h3>
+      <p>Students can view/print marksheets; Teachers can manage all website content live</p>
+    </div>
+  </div>
+
+  <div class="tabs no-print">
+    <button class="tab-btn active" id="btnStudentTab" onclick="switchMainTab('studentTab')">Student Result Check</button>
+    <button class="tab-btn" id="btnAdminTab" onclick="switchMainTab('adminTab')">Teacher Admin Panel (Upload & Edit)</button>
+  </div>
+
+  <!-- STUDENT RESULT CHECK -->
+  <div id="studentTab" class="card">
+    <h4>Check Your Marksheet</h4>
+    <div class="grid-3" style="margin-top:12px;">
+      <div class="form-group">
+        <label>Select Class</label>
+        <select id="resClassSelect" onchange="populateSubjectDropdown()">
+          <option value="Nursery">Nursery</option>
+          <option value="LKG">LKG</option>
+          <option value="UKG">UKG</option>
+          <option value="Class I">Class I</option>
+          <option value="Class II">Class II</option>
+          <option value="Class III">Class III</option>
+          <option value="Class IV">Class IV</option>
+          <option value="Class V">Class V</option>
+          <option value="Class VI" selected>Class VI</option>
+          <option value="Class VII">Class VII</option>
+          <option value="Class VIII">Class VIII</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Select Subject (or All Subjects)</label>
+        <select id="resSubjectSelect">
+          <option value="ALL">All Uploaded Subjects</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Enter Roll Number</label>
+        <input type="text" id="resRollInput" placeholder="e.g. 01 or 1" />
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="searchStudentResult()">View Marksheet</button>
+    <div id="marksheetOutput"></div>
+  </div>
+
+  <!-- TEACHER ADMIN PANEL -->
+  <div id="adminTab" class="card hidden">
+    <div id="pinLockBox">
+      <h4>Teacher Verification Required</h4>
+      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:12px;">
+        Enter Faculty PIN to type and upload Notices, Student Marks, Teachers, and Photos directly to the live website.
+      </p>
+      <div style="max-width:320px;">
+        <div class="form-group">
+          <label>Faculty PIN</label>
+          <input type="password" id="adminPinInput" placeholder="Enter PIN (2003)" />
+        </div>
+        <button class="btn btn-primary" onclick="unlockAdmin()">Unlock Live Control Panel</button>
+      </div>
+    </div>
+
+    <div id="adminUnlockedArea" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+        <div>
+          <h4 style="color:var(--success);">Live Admin Panel Unlocked</h4>
+          <p style="font-size:0.86rem; color:var(--muted);">Everything you save here updates immediately on all phones & computers.</p>
+        </div>
+        <button class="btn btn-danger" onclick="lockAdmin()">Lock Panel</button>
+      </div>
+
+      <!-- 1. LIVE NOTICE UPLOAD -->
+      <div class="admin-panel" id="noticeAdminBox">
+        <h4>1. Post New Notice (Live Notice Board)</h4>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="form-group">
+            <label>Notice Title</label>
+            <input type="text" id="newNoticeTitle" placeholder="e.g. Half-Yearly Exam Routine 2026" />
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="text" id="newNoticeDate" placeholder="e.g. 04 December 2026" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notice Details</label>
+          <textarea id="newNoticeBody" rows="2" placeholder="Write full notice message here..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="publishLiveNotice()">Publish Notice Live</button>
+      </div>
+
+      <!-- 2. LIVE MARKS UPLOAD -->
+      <div class="admin-panel" id="marksAdminBox">
+        <h4>2. Upload / Edit Student Marks (Live Result Portal)</h4>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="form-group">
+            <label>Select Class</label>
+            <select id="adminMarksClass" onchange="loadMarksEditor()">
+              <option value="Nursery">Nursery</option>
+              <option value="LKG">LKG</option>
+              <option value="UKG">UKG</option>
+              <option value="Class I">Class I</option>
+              <option value="Class II">Class II</option>
+              <option value="Class III">Class III</option>
+              <option value="Class IV">Class IV</option>
+              <option value="Class V">Class V</option>
+              <option value="Class VI" selected>Class VI</option>
+              <option value="Class VII">Class VII</option>
+              <option value="Class VIII">Class VIII</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Subject Name</label>
+            <input type="text" id="adminMarksSubject" value="Mathematics" placeholder="e.g. Mathematics, Science, English" onchange="loadMarksEditor()" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:85px;">Roll No</th>
+                <th>Student Name</th>
+                <th style="width:95px;">Written (80)</th>
+                <th style="width:90px;">Project (10)</th>
+                <th style="width:85px;">Oral (10)</th>
+                <th style="width:80px;">Total</th>
+                <th style="width:80px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="marksEditorBody"></tbody>
+          </table>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+          <button class="btn btn-outline" onclick="addStudentRow()">+ Add Student</button>
+          <button class="btn btn-primary" onclick="saveLiveMarks()">Save Marks Live</button>
+        </div>
+      </div>
+
+      <!-- 3. LIVE PHOTO UPLOAD -->
+      <div class="admin-panel" id="photoAdminBox">
+        <h4>3. Upload Photo to Gallery</h4>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">
+          Select a photo from your phone/laptop and add a caption. It automatically optimizes and saves live.
+        </p>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Choose Photo</label>
+            <input type="file" id="photoFileInput" accept="image/*" />
+          </div>
+          <div class="form-group">
+            <label>Photo Caption / Title</label>
+            <input type="text" id="photoCaptionInput" placeholder="e.g. Science Exhibition 2026" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="uploadLivePhoto()">Upload Photo Live</button>
+      </div>
+
+      <!-- 4. LIVE TEACHERS MANAGER -->
+      <div class="admin-panel" id="teacherAdminBox">
+        <h4>4. Add Faculty Member</h4>
+        <div class="grid-3" style="margin-top:10px;">
+          <div class="form-group">
+            <label>Teacher Name</label>
+            <input type="text" id="newTeacherName" placeholder="e.g. Jyotiranjan Behera" />
+          </div>
+          <div class="form-group">
+            <label>Role / Designation</label>
+            <input type="text" id="newTeacherRole" placeholder="e.g. Assistant Teacher (Class VI)" />
+          </div>
+          <div class="form-group">
+            <label>Subjects Taught</label>
+            <input type="text" id="newTeacherSubjects" placeholder="e.g. Mathematics, Science, Computer" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addLiveTeacher()">Add Teacher Live</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><strong>Sri Aurobindo Integral Education Centre (SAIEC), Iswarpur</strong></p>
+  <p>Iswarpur, Balasore, Odisha • Established 2003</p>
+</footer>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const DB_URL = "https://saiec-iswarpur-default-rtdb.asia-southeast1.firebasedatabase.app";
+const FACULTY_PIN = "2003";
+let isAdminUnlocked = false;
+
+// Default starter data (used only if database is initially empty)
+const DEFAULT_TEACHERS = [
+  { id: "t1", name: "Gayadhar Sir", role: "Principal", subjects: "School Administration & Guidance" },
+  { id: "t2", name: "Jyotiranjan Behera", role: "Class Teacher (Class VI)", subjects: "Mathematics, Science & Computer" },
+  { id: "t3", name: "Pintu Sir", role: "Assistant Teacher", subjects: "Sanskrit" },
+  { id: "t4", name: "Sasmita Madam", role: "Assistant Teacher", subjects: "English & Mathematics" },
+  { id: "t5", name: "Sushree Madam", role: "Assistant Teacher", subjects: "English, History & Odia" },
+  { id: "t6", name: "Mukti Sir", role: "Assistant Teacher", subjects: "Odia & Environmental Science" },
+  { id: "t7", name: "Radha Sir", role: "Assistant Teacher", subjects: "English, Geography & Hindi" },
+  { id: "t8", name: "Sagar Sir", role: "Assistant Teacher", subjects: "Odia" }
+];
+
+const DEFAULT_NOTICES = [
+  {
+    id: "n1",
+    date: "06 December 2026",
+    title: "Art Paper Project Submission Notice",
+    body: "All students from Class V to Class VIII are informed to submit their Art Paper Project work to their respective class teachers on or before 6th December 2026."
+  }
+];
+
+let liveData = {
+  teachers: [],
+  notices: [],
+  photos: [],
+  marks: {}
+};
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  setTimeout(() => t.classList.add("hidden"), 3200);
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// Fetch all live data from Firebase Realtime Database REST API
+async function fetchLiveDatabase() {
+  try {
+    const res = await fetch(`${DB_URL}/.json`);
+    if (!res.ok) throw new Error("Database connection failed");
+    const data = await res.json();
+
+    if (!data) {
+      // Seed initial school data on first ever load
+      const seed = {
+        teachers: DEFAULT_TEACHERS,
+        notices: DEFAULT_NOTICES,
+        photos: [],
+        marks: {}
+      };
+      await fetch(`${DB_URL}/.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(seed)
+      });
+      liveData = seed;
+    } else {
+      liveData.teachers = Array.isArray(data.teachers) ? data.teachers.filter(Boolean) : (data.teachers ? Object.values(data.teachers) : DEFAULT_TEACHERS);
+      liveData.notices = Array.isArray(data.notices) ? data.notices.filter(Boolean) : (data.notices ? Object.values(data.notices) : []);
+      liveData.photos = Array.isArray(data.photos) ? data.photos.filter(Boolean) : (data.photos ? Object.values(data.photos) : []);
+      liveData.marks = data.marks || {};
+    }
+
+    document.getElementById("syncStatus").innerHTML = '<span class="sync-dot"></span> Live Cloud Active';
+    renderAll();
+  } catch (err) {
+    document.getElementById("syncStatus").innerHTML = 'Offline / Check Database Rules';
+    liveData.teachers = DEFAULT_TEACHERS;
+    liveData.notices = DEFAULT_NOTICES;
+    renderAll();
+  }
+}
+
+function renderAll() {
+  renderNotices();
+  renderTeachers();
+  renderGallery();
+  populateSubjectDropdown();
+  if (isAdminUnlocked) loadMarksEditor();
+}
+
+function renderNotices() {
+  const box = document.getElementById("noticeList");
+  if (!liveData.notices.length) {
+    box.innerHTML = "<p style='color:var(--muted);'>No notices posted yet.</p>";
+    return;
+  }
+  box.innerHTML = liveData.notices.slice().reverse().map(n => `
+    <div class="notice-item">
+      <div>
+        <span class="notice-date">${escapeHtml(n.date)}</span>
+        <h4 style="margin-bottom:4px;">${escapeHtml(n.title)}</h4>
+        <p style="font-size:0.92rem; color:var(--text);">${escapeHtml(n.body)}</p>
+      </div>
+      ${isAdminUnlocked ? `<button class="btn btn-danger" onclick="deleteLiveNotice('${n.id}')">Delete</button>` : ""}
+    </div>
+  `).join("");
+}
+
+function renderTeachers() {
+  const grid = document.getElementById("teacherGrid");
+  if (!liveData.teachers.length) {
+    grid.innerHTML = "<p style='color:var(--muted);'>No faculty listed yet.</p>";
+    return;
+  }
+  grid.innerHTML = liveData.teachers.map(t => `
+    <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <h4>${escapeHtml(t.name)}</h4>
+        <p style="font-size:0.84rem; font-weight:700; color:var(--accent); margin-bottom:6px;">${escapeHtml(t.role)}</p>
+        <p style="font-size:0.9rem; color:var(--muted);"><strong>Subjects:</strong> ${escapeHtml(t.subjects)}</p>
+      </div>
+      ${isAdminUnlocked ? `<div style="margin-top:12px;"><button class="btn btn-danger" onclick="deleteLiveTeacher('${t.id}')">Remove</button></div>` : ""}
+    </div>
+  `).join("");
+}
+
+function renderGallery() {
+  const grid = document.getElementById("galleryGrid");
+  if (!liveData.photos.length) {
+    grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">
+      No photos uploaded yet. Teachers can click "+ Upload Photo" to add school photos directly!
+    </div>`;
+    return;
+  }
+  grid.innerHTML = liveData.photos.slice().reverse().map(p => `
+    <div class="gallery-card">
+      <img src="${p.imageData}" alt="${escapeHtml(p.caption)}" />
+      <div class="gallery-caption">
+        <strong style="font-size:0.9rem;">${escapeHtml(p.caption)}</strong>
+        ${isAdminUnlocked ? `<button class="btn btn-danger" onclick="deleteLivePhoto('${p.id}')">Delete</button>` : ""}
+      </div>
+    </div>
+  `).join("");
+}
+
+// Tabs & Navigation
+function switchMainTab(tabId) {
+  document.getElementById("studentTab").classList.toggle("hidden", tabId !== "studentTab");
+  document.getElementById("adminTab").classList.toggle("hidden", tabId !== "adminTab");
+  document.getElementById("btnStudentTab").classList.toggle("active", tabId === "studentTab");
+  document.getElementById("btnAdminTab").classList.toggle("active", tabId === "adminTab");
+}
+
+function goToAdminSection(boxId) {
+  switchMainTab("adminTab");
+  document.getElementById("results").scrollIntoView({ behavior: "smooth" });
+  if (isAdminUnlocked) {
+    setTimeout(() => document.getElementById(boxId).scrollIntoView({ behavior: "smooth" }), 200);
+  }
+}
+
+function unlockAdmin() {
+  const pin = document.getElementById("adminPinInput").value.trim();
+  if (pin !== FACULTY_PIN) {
+    showToast("Incorrect PIN! Please enter 2003.");
+    return;
+  }
+  isAdminUnlocked = true;
+  document.getElementById("pinLockBox").classList.add("hidden");
+  document.getElementById("adminUnlockedArea").classList.remove("hidden");
+  renderAll();
+  showToast("Admin Panel Unlocked!");
+}
+
+function lockAdmin() {
+  isAdminUnlocked = false;
+  document.getElementById("adminPinInput").value = "";
+  document.getElementById("pinLockBox").classList.remove("hidden");
+  document.getElementById("adminUnlockedArea").classList.add("hidden");
+  renderAll();
+  showToast("Admin Panel Locked.");
+}
+
+// Save helper to Firebase
+async function savePath(path, payload) {
+  const res = await fetch(`${DB_URL}/${path}.json`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) throw new Error("Save failed");
+}
+
+// 1. Live Notices CRUD
+async function publishLiveNotice() {
+  const title = document.getElementById("newNoticeTitle").value.trim();
+  const date = document.getElementById("newNoticeDate").value.trim() || new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
+  const body = document.getElementById("newNoticeBody").value.trim();
+  if (!title || !body) {
+    showToast("Please enter Notice Title and Details.");
+    return;
+  }
+  liveData.notices.push({ id: "n_" + Date.now(), title, date, body });
+  await savePath("notices", liveData.notices);
+  document.getElementById("newNoticeTitle").value = "";
+  document.getElementById("newNoticeBody").value = "";
+  renderNotices();
+  showToast("Notice published live for all students!");
+}
+
+async function deleteLiveNotice(id) {
+  liveData.notices = liveData.notices.filter(n => n.id !== id);
+  await savePath("notices", liveData.notices);
+  renderNotices();
+  showToast("Notice deleted.");
+}
+
+// 2. Live Marks CRUD
+function sanitizeKey(str) {
+  return String(str).trim().replace(/[.#$\[\]\/]/g, "_");
+}
+
+function loadMarksEditor() {
+  const cls = sanitizeKey(document.getElementById("adminMarksClass").value);
+  const subj = sanitizeKey(document.getElementById("adminMarksSubject").value || "General");
+  const list = (liveData.marks[cls] && liveData.marks[cls][subj]) ? liveData.marks[cls][subj] : [];
+  const tbody = document.getElementById("marksEditorBody");
+  tbody.innerHTML = "";
+
+  if (!list.length) {
+    addStudentRow("01", "", "", "", "");
+    return;
+  }
+  list.forEach(s => addStudentRow(s.roll, s.name, s.written, s.project, s.oral));
+}
+
+function addStudentRow(roll = "", name = "", written = "", project = "", oral = "") {
+  const tbody = document.getElementById("marksEditorBody");
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><input type="text" class="m-roll" value="${escapeHtml(roll)}" placeholder="01"></td>
+    <td><input type="text" class="m-name" value="${escapeHtml(name)}" placeholder="Student Name"></td>
+    <td><input type="number" class="m-written" min="0" max="80" value="${escapeHtml(written)}" oninput="updateRowTotal(this)"></td>
+    <td><input type="number" class="m-project" min="0" max="10" value="${escapeHtml(project)}" oninput="updateRowTotal(this)"></td>
+    <td><input type="number" class="m-oral" min="0" max="10" value="${escapeHtml(oral)}" oninput="updateRowTotal(this)"></td>
+    <td class="m-total" style="font-weight:700;">${(Number(written)||0)+(Number(project)||0)+(Number(oral)||0)}</td>
+    <td><button class="btn btn-danger" onclick="this.closest('tr').remove()">X</button></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function updateRowTotal(el) {
+  const tr = el.closest("tr");
+  const w = Number(tr.querySelector(".m-written").value) || 0;
+  const p = Number(tr.querySelector(".m-project").value) || 0;
+  const o = Number(tr.querySelector(".m-oral").value) || 0;
+  tr.querySelector(".m-total").textContent = w + p + o;
+}
+
+async function saveLiveMarks() {
+  const clsRaw = document.getElementById("adminMarksClass").value;
+  const subjRaw = document.getElementById("adminMarksSubject").value.trim() || "General";
+  const cls = sanitizeKey(clsRaw);
+  const subj = sanitizeKey(subjRaw);
+
+  const rows = Array.from(document.querySelectorAll("#marksEditorBody tr"));
+  const records = [];
+  for (const tr of rows) {
+    const roll = tr.querySelector(".m-roll").value.trim();
+    const name = tr.querySelector(".m-name").value.trim();
+    const written = Number(tr.querySelector(".m-written").value) || 0;
+    const project = Number(tr.querySelector(".m-project").value) || 0;
+    const oral = Number(tr.querySelector(".m-oral").value) || 0;
+    if (roll || name) {
+      records.push({
+        roll,
+        name,
+        subjectName: subjRaw,
+        written,
+        project,
+        oral,
+        total: written + project + oral
+      });
+    }
+  }
+
+  if (!liveData.marks[cls]) liveData.marks[cls] = {};
+  liveData.marks[cls][subj] = records;
+  await savePath(`marks/${cls}/${subj}`, records);
+  populateSubjectDropdown();
+  showToast(`Saved ${records.length} student records for ${clsRaw} (${subjRaw})!`);
+}
+
+// Student Result Viewer
+function populateSubjectDropdown() {
+  const cls = sanitizeKey(document.getElementById("resClassSelect").value);
+  const sel = document.getElementById("resSubjectSelect");
+  const subjects = liveData.marks[cls] ? Object.keys(liveData.marks[cls]) : [];
+  sel.innerHTML = `<option value="ALL">All Uploaded Subjects</option>` +
+    subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+}
+
+function searchStudentResult() {
+  const clsRaw = document.getElementById("resClassSelect").value;
+  const cls = sanitizeKey(clsRaw);
+  const subjFilter = document.getElementById("resSubjectSelect").value;
+  const rollInput = document.getElementById("resRollInput").value.trim().replace(/^0+/, "");
+  const out = document.getElementById("marksheetOutput");
+
+  if (!rollInput) {
+    showToast("Please enter Roll Number.");
+    return;
+  }
+
+  const classData = liveData.marks[cls];
+  if (!classData) {
+    out.innerHTML = `<p style="margin-top:14px; color:var(--danger); font-weight:600;">No marks uploaded yet for ${escapeHtml(clsRaw)}.</p>`;
+    return;
+  }
+
+  const matchedRows = [];
+  let studentName = "";
+  let displayRoll = rollInput;
+
+  for (const [subjKey, list] of Object.entries(classData)) {
+    if (subjFilter !== "ALL" && subjKey !== subjFilter) continue;
+    if (!Array.isArray(list)) continue;
+    const found = list.find(item => String(item.roll || "").trim().replace(/^0+/, "") === rollInput);
+    if (found) {
+      if (!studentName && found.name) studentName = found.name;
+      if (found.roll) displayRoll = found.roll;
+      matchedRows.push({
+        subject: found.subjectName || subjKey,
+        written: found.written,
+        project: found.project,
+        oral: found.oral,
+        total: found.total
+      });
+    }
+  }
+
+  if (!matchedRows.length) {
+    out.innerHTML = `<p style="margin-top:14px; color:var(--danger); font-weight:600;">No record found for Roll No. ${escapeHtml(rollInput)} in ${escapeHtml(clsRaw)}.</p>`;
+    return;
+  }
+
+  const grandTotal = matchedRows.reduce((acc, r) => acc + Number(r.total || 0), 0);
+  const maxTotal = matchedRows.length * 100;
+  const pct = ((grandTotal / maxTotal) * 100).toFixed(1);
+
+  out.innerHTML = `
+    <div class="marksheet">
+      <div class="ms-header">
+        <h3 style="color:var(--primary);">SRI AUROBINDO INTEGRAL EDUCATION CENTRE</h3>
+        <p style="font-size:0.86rem; color:var(--muted);">Iswarpur, Balasore, Odisha • Progress Report Card</p>
+      </div>
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px; font-size:0.94rem;">
+        <div><strong>Student Name:</strong> ${escapeHtml(studentName || "Student")}</div>
+        <div><strong>Class:</strong> ${escapeHtml(clsRaw)}</div>
+        <div><strong>Roll No:</strong> ${escapeHtml(displayRoll)}</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Written (80)</th>
+              <th>Project (10)</th>
+              <th>Oral (10)</th>
+              <th>Total (100)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${matchedRows.map(r => `
+              <tr>
+                <td><strong>${escapeHtml(r.subject)}</strong></td>
+                <td>${r.written}</td>
+                <td>${r.project}</td>
+                <td>${r.oral}</td>
+                <td><strong>${r.total}</strong></td>
+              </tr>
+            `).join("")}
+            <tr style="background:#eff6ff;">
+              <td colspan="4"><strong>Grand Total (${pct}%)</strong></td>
+              <td><strong>${grandTotal} / ${maxTotal}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:16px;" class="no-print">
+        <button class="btn btn-primary" onclick="window.print()">Print / Save PDF Marksheet</button>
+      </div>
+    </div>
+  `;
+}
+
+// 3. Live Photo Upload (Client-side resize so it stores cleanly in Firebase RTDB)
+function uploadLivePhoto() {
+  const fileInput = document.getElementById("photoFileInput");
+  const caption = document.getElementById("photoCaptionInput").value.trim() || "SAIEC Campus Activity";
+  const file = fileInput.files[0];
+  if (!file) {
+    showToast("Please select a photo first.");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = async function() {
+      const canvas = document.createElement("canvas");
+      const maxWidth = 800;
+      const scale = Math.min(1, maxWidth / img.width);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+
+      liveData.photos.push({
+        id: "p_" + Date.now(),
+        caption,
+        imageData: compressedDataUrl
+      });
+      await savePath("photos", liveData.photos);
+      fileInput.value = "";
+      document.getElementById("photoCaptionInput").value = "";
+      renderGallery();
+      showToast("Photo uploaded live to Gallery!");
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function deleteLivePhoto(id) {
+  liveData.photos = liveData.photos.filter(p => p.id !== id);
+  await savePath("photos", liveData.photos);
+  renderGallery();
+  showToast("Photo deleted.");
+}
+
+// 4. Live Teachers CRUD
+async function addLiveTeacher() {
+  const name = document.getElementById("newTeacherName").value.trim();
+  const role = document.getElementById("newTeacherRole").value.trim();
+  const subjects = document.getElementById("newTeacherSubjects").value.trim();
+  if (!name || !role) {
+    showToast("Please enter Teacher Name and Role.");
+    return;
+  }
+  liveData.teachers.push({
+    id: "t_" + Date.now(),
+    name,
+    role,
+    subjects: subjects || "All Subjects"
+  });
+  await savePath("teachers", liveData.teachers);
+  document.getElementById("newTeacherName").value = "";
+  document.getElementById("newTeacherRole").value = "";
+  document.getElementById("newTeacherSubjects").value = "";
+  renderTeachers();
+  showToast("Teacher added live!");
+}
+
+async function deleteLiveTeacher(id) {
+  liveData.teachers = liveData.teachers.filter(t => t.id !== id);
+  await savePath("teachers", liveData.teachers);
+  renderTeachers();
+  showToast("Teacher removed.");
+}
+
+// Start
+fetchLiveDatabase();
+</script>
+</body>
+</html>
