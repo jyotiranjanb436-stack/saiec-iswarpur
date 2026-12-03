@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="google-site-verification" content="TJskAd_NH6R2OQdWXdcs4WifZKDoTBJuyfY1z9FPC4M" />
 <title>SAIEC, ISWARPUR — Sri Aurobindo Integral Education Centre (Estd. 2003)</title>
 <meta name="description" content="Official Website of Sri Aurobindo Integral Education Centre (SAIEC), Iswarpur, Balasore, Odisha (Estd. 2003). Student Results, Live Notice Board, Faculty Directory, Photo Gallery & Academics." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,6 +65,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    cursor: pointer;
   }
   .logo-badge {
     width: 46px;
@@ -93,17 +95,25 @@
     gap: 6px;
     flex-wrap: wrap;
   }
-  nav a {
+  .nav-tab {
     padding: 7px 12px;
     border-radius: 9px;
     font-size: 0.88rem;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--muted);
+    background: transparent;
+    border: none;
+    cursor: pointer;
     transition: 0.2s;
+    font-family: inherit;
   }
-  nav a:hover {
+  .nav-tab:hover {
     background: #eff6ff;
     color: var(--primary);
+  }
+  .nav-tab.active {
+    background: var(--primary);
+    color: #fff;
   }
   .sync-pill {
     display: inline-flex;
@@ -126,7 +136,7 @@
 
   .hero-modern {
     position: relative;
-    min-height: 540px;
+    min-height: 520px;
     display: flex;
     align-items: center;
     overflow: hidden;
@@ -151,7 +161,7 @@
     position: relative;
     z-index: 2;
     width: 100%;
-    padding: 64px 16px;
+    padding: 60px 16px;
     background: linear-gradient(
       95deg,
       rgba(15, 23, 42, 0.88) 0%,
@@ -263,10 +273,16 @@
   .container {
     max-width: 1160px;
     margin: 0 auto;
-    padding: 40px 16px;
+    padding: 36px 16px;
+    min-height: 420px;
   }
   .section-head {
-    margin-bottom: 24px;
+    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
   }
   .section-head h3 {
     font-size: 1.5rem;
@@ -466,7 +482,7 @@
 
 <header>
   <div class="nav-wrap">
-    <div class="brand">
+    <div class="brand" onclick="openStudentPage('home')">
       <div class="logo-badge">SAIEC</div>
       <div>
         <h1>SAIEC, ISWARPUR</h1>
@@ -474,12 +490,13 @@
       </div>
     </div>
     <nav>
-      <a href="#about">About</a>
-      <a href="#academics">Academics</a>
-      <a href="#teachers">Teachers</a>
-      <a href="#notices">Notices</a>
-      <a href="#gallery">Gallery</a>
-      <a href="#results">Results</a>
+      <button class="nav-tab active" id="stab-home" onclick="openStudentPage('home')">Home</button>
+      <button class="nav-tab" id="stab-about" onclick="openStudentPage('about')">About</button>
+      <button class="nav-tab" id="stab-academics" onclick="openStudentPage('academics')">Academics</button>
+      <button class="nav-tab" id="stab-teachers" onclick="openStudentPage('teachers')">Teachers</button>
+      <button class="nav-tab" id="stab-notices" onclick="openStudentPage('notices')">Notices</button>
+      <button class="nav-tab" id="stab-gallery" onclick="openStudentPage('gallery')">Gallery</button>
+      <button class="nav-tab" id="stab-results" onclick="openStudentPage('results')">Result</button>
     </nav>
     <div class="sync-pill" id="syncStatus">
       <span class="sync-dot"></span> Live Updates
@@ -487,7 +504,7 @@
   </div>
 </header>
 
-<section class="hero-modern">
+<section class="hero-modern" id="spage-home">
   <img
     id="heroSchoolPhoto"
     class="hero-bg-img"
@@ -502,9 +519,9 @@
         <div class="odia-sub">ଶ୍ରୀ ଅରବିନ୍ଦ ପୂର୍ଣ୍ଣାଙ୍ଗ ଶିକ୍ଷା କେନ୍ଦ୍ର, ଇଶ୍ୱରପୁର (ବାଲେଶ୍ୱର)</div>
         <p class="hero-desc">Nurturing young minds from Nursery to Class VIII through holistic physical, vital, mental, psychic, and spiritual education.</p>
         <div class="hero-btns">
-          <a href="#results" class="btn btn-amber">Check Student Result</a>
-          <a href="#notices" class="btn btn-white">View Notice Board</a>
-          <a href="#gallery" class="btn btn-glass">Photo Gallery</a>
+          <button class="btn btn-amber" onclick="openStudentPage('results')">Check Student Result</button>
+          <button class="btn btn-white" onclick="openStudentPage('notices')">View Notice Board</button>
+          <button class="btn btn-glass" onclick="openStudentPage('gallery')">Photo Gallery</button>
         </div>
       </div>
 
@@ -517,10 +534,13 @@
   </div>
 </section>
 
-<section class="container" id="about">
+<section class="container hidden" id="spage-about">
   <div class="section-head">
-    <h3>About Our Institution</h3>
-    <p>Dedicated to value-based integral education in Iswarpur since 2003</p>
+    <div>
+      <h3>About Our Institution</h3>
+      <p>Dedicated to value-based integral education in Iswarpur since 2003</p>
+    </div>
+    <button class="btn btn-white" style="border:1.5px solid var(--border);" onclick="openStudentPage('home')">← Back to Home</button>
   </div>
   <div class="grid-2">
     <div class="card">
@@ -529,47 +549,75 @@
         Established in <strong>2003</strong> at Iswarpur, Balasore, <strong>Sri Aurobindo Integral Education Centre (SAIEC)</strong> provides a disciplined, caring, and intellectually stimulating environment inspired by the educational philosophy of Sri Aurobindo and The Mother.
       </p>
     </div>
-    <div class="card" id="academics">
-      <h4>Academic Structure (Nursery – Class VIII)</h4>
-      <ul style="padding-left:18px; color:var(--muted); font-size:0.93rem;">
-        <li><strong>Pre-Primary:</strong> Nursery, LKG & UKG (Activity-based joyful learning)</li>
-        <li><strong>Primary Wing:</strong> Class I to Class V (Strong foundation in Odia, English, Math & EVS)</li>
-        <li><strong>Upper Primary:</strong> Class VI to Class VIII (Science, Mathematics, Social Studies, Computer, Sanskrit & Hindi)</li>
-      </ul>
+    <div class="card">
+      <h4>Integral Education Pillars</h4>
+      <p style="color:var(--muted); font-size:0.94rem;">
+        We focus on the harmonious development of <strong>Physical, Vital, Mental, Psychic, and Spiritual</strong> growth so every student grows into a confident, compassionate, and capable individual.
+      </p>
     </div>
   </div>
 </section>
 
-<section class="container" id="notices" style="padding-top:10px;">
+<section class="container hidden" id="spage-academics">
   <div class="section-head">
-    <h3>Notice Board (ସୂଚନା ପଟ୍ଟ)</h3>
-    <p>Latest announcements & circulars for students and parents</p>
+    <div>
+      <h3>Academic Structure (Nursery – Class VIII)</h3>
+      <p>Structured curriculum across Pre-Primary, Primary & Upper Primary wings</p>
+    </div>
+    <button class="btn btn-white" style="border:1.5px solid var(--border);" onclick="openStudentPage('home')">← Back to Home</button>
+  </div>
+  <div class="card">
+    <h4>Classes & Subjects Offered</h4>
+    <ul style="padding-left:18px; color:var(--muted); font-size:0.95rem; margin-top:10px;">
+      <li><strong>Pre-Primary:</strong> Nursery, LKG & UKG (Activity-based joyful learning)</li>
+      <li><strong>Primary Wing:</strong> Class I to Class V (Strong foundation in Odia, English, Math & EVS)</li>
+      <li><strong>Upper Primary:</strong> Class VI to Class VIII (Science, Mathematics, Social Studies, Computer, Sanskrit & Hindi)</li>
+    </ul>
+  </div>
+</section>
+
+<section class="container hidden" id="spage-teachers">
+  <div class="section-head">
+    <div>
+      <h3>Our Faculty Members (ଶିକ୍ଷକ ମଣ୍ଡଳୀ)</h3>
+      <p>Experienced and dedicated teachers guiding our students</p>
+    </div>
+    <button class="btn btn-white" style="border:1.5px solid var(--border);" onclick="openStudentPage('home')">← Back to Home</button>
+  </div>
+  <div class="grid-3" id="teacherGrid">Loading faculty...</div>
+</section>
+
+<section class="container hidden" id="spage-notices">
+  <div class="section-head">
+    <div>
+      <h3>Notice Board (ସୂଚନା ପଟ୍ଟ)</h3>
+      <p>Latest announcements & circulars for students and parents</p>
+    </div>
+    <button class="btn btn-white" style="border:1.5px solid var(--border);" onclick="openStudentPage('home')">← Back to Home</button>
   </div>
   <div class="card">
     <div id="noticeList">Loading notices...</div>
   </div>
 </section>
 
-<section class="container" id="teachers" style="padding-top:10px;">
+<section class="container hidden" id="spage-gallery">
   <div class="section-head">
-    <h3>Our Faculty Members (ଶିକ୍ଷକ ମଣ୍ଡଳୀ)</h3>
-    <p>Experienced and dedicated teachers guiding our students</p>
-  </div>
-  <div class="grid-3" id="teacherGrid">Loading faculty...</div>
-</section>
-
-<section class="container" id="gallery" style="padding-top:10px;">
-  <div class="section-head">
-    <h3>School Photo Gallery (ଫଟୋ ଗ୍ୟାଲେରୀ)</h3>
-    <p>Campus moments, science exhibitions, celebrations & activities</p>
+    <div>
+      <h3>School Photo Gallery (ଫଟୋ ଗ୍ୟାଲେରୀ)</h3>
+      <p>Campus moments, science exhibitions, celebrations & activities</p>
+    </div>
+    <button class="btn btn-white" style="border:1.5px solid var(--border);" onclick="openStudentPage('home')">← Back to Home</button>
   </div>
   <div class="grid-3" id="galleryGrid">Loading photos...</div>
 </section>
 
-<section class="container" id="results" style="padding-top:10px;">
+<section class="container hidden" id="spage-results">
   <div class="section-head">
-    <h3>Student Result Portal</h3>
-    <p>Select your Class and enter Roll Number to view or print your marksheet</p>
+    <div>
+      <h3>Student Result Portal</h3>
+      <p>Select your Class and enter Roll Number to view or print your marksheet</p>
+    </div>
+    <button class="btn btn-white" style="border:1.5px solid var(--border);" onclick="openStudentPage('home')">← Back to Home</button>
   </div>
 
   <div class="card">
@@ -619,6 +667,7 @@
 
 <script>
 const DB_URL = "https://saiec-iswarpur-default-rtdb.asia-southeast1.firebasedatabase.app";
+const STUDENT_PAGES = ["home", "about", "academics", "teachers", "notices", "gallery", "results"];
 
 const DEFAULT_TEACHERS = [
   { id: "t1", name: "Gayadhar Sir", role: "Principal", subjects: "School Administration & Guidance", photoData: "" },
@@ -647,6 +696,17 @@ let liveData = {
   photos: [],
   marks: {}
 };
+
+function openStudentPage(pageName) {
+  if (!STUDENT_PAGES.includes(pageName)) pageName = "home";
+  STUDENT_PAGES.forEach(p => {
+    const sec = document.getElementById("spage-" + p);
+    const tab = document.getElementById("stab-" + p);
+    if (sec) sec.classList.toggle("hidden", p !== pageName);
+    if (tab) tab.classList.toggle("active", p === pageName);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
 function showToast(msg) {
   const t = document.getElementById("toast");
