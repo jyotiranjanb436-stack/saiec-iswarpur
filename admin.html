@@ -22,6 +22,7 @@
     --danger: #dc2626;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
   body {
     font-family: 'Plus Jakarta Sans', 'Noto Sans Oriya', sans-serif;
     background: var(--bg);
@@ -45,6 +46,27 @@
     flex-wrap: wrap;
     gap: 10px;
   }
+  .quick-nav {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .q-link {
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    cursor: pointer;
+  }
+  .q-link:hover, .q-link.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
   .container {
     max-width: 1140px;
     margin: 0 auto;
@@ -64,7 +86,6 @@
     margin-bottom: 12px;
   }
   .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
   .form-group { margin-bottom: 12px; }
   .form-group label {
     display: block;
@@ -102,6 +123,7 @@
   .btn-primary:hover { background: var(--primary-dark); }
   .btn-success { background: var(--success); color: #fff; }
   .btn-success:hover { background: #047857; }
+  .btn-amber { background: var(--accent); color: #fff; padding: 6px 12px; font-size: 0.8rem; }
   .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
   .btn-danger { background: #fee2e2; color: var(--danger); padding: 6px 12px; font-size: 0.8rem; }
   .btn-white { background: #fff; color: var(--primary-dark); font-size: 0.82rem; padding: 7px 12px; }
@@ -147,10 +169,6 @@
     cursor: pointer;
     border: 1px solid #c7d2fe;
   }
-  .chip.active {
-    background: var(--primary);
-    color: #fff;
-  }
   .chip-del {
     background: rgba(220,38,38,0.15);
     color: #dc2626;
@@ -160,10 +178,6 @@
     display: inline-grid;
     place-items: center;
     font-size: 0.72rem;
-  }
-  .chip.active .chip-del {
-    background: rgba(255,255,255,0.25);
-    color: #fff;
   }
 
   .table-wrap { overflow-x: auto; margin-top: 12px; }
@@ -179,7 +193,6 @@
   }
   th { background: #e2e8f0; color: var(--primary-dark); white-space: nowrap; }
 
-  /* Wider, easy-to-type Roll Number and Name boxes on mobile */
   .mat-roll, .m-roll {
     min-width: 82px !important;
     width: 82px !important;
@@ -208,10 +221,18 @@
     border-radius: 10px;
     margin-top: 10px;
     background: #f8fafc;
+    flex-wrap: wrap;
+  }
+  .edit-box {
+    background: #fffbeb;
+    border: 1.5px solid #fcd34d;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 14px;
   }
   .admin-teacher-thumb {
-    width: 52px;
-    height: 52px;
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
     object-fit: cover;
     object-position: top center;
@@ -220,8 +241,8 @@
     flex-shrink: 0;
   }
   .admin-teacher-initials {
-    width: 52px;
-    height: 52px;
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
     background: var(--primary);
     color: #fff;
@@ -229,6 +250,14 @@
     place-items: center;
     font-weight: 800;
     font-size: 0.95rem;
+    flex-shrink: 0;
+  }
+  .notice-admin-thumb {
+    width: 68px;
+    height: 52px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid var(--border);
     flex-shrink: 0;
   }
   .thumb-grid {
@@ -295,7 +324,14 @@
 
   <div id="adminDashboard" class="hidden">
 
-    <div class="card">
+    <div class="quick-nav">
+      <button class="q-link active" id="qnav-marks" onclick="openAdminSection('marks')">1. Student Marks</button>
+      <button class="q-link" id="qnav-notices" onclick="openAdminSection('notices')">2. Notices & Photo</button>
+      <button class="q-link" id="qnav-photos" onclick="openAdminSection('photos')">3. School Photos</button>
+      <button class="q-link" id="qnav-teachers" onclick="openAdminSection('teachers')">4. Teachers & Photo</button>
+    </div>
+
+    <div class="card" id="sec-marks">
       <h3>1. Upload / Edit Student Marks (All Subjects Support)</h3>
       <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
         Choose <strong>All Subjects (Full Marksheet Entry)</strong> to enter every subject for each student in one place, or choose <strong>Single Subject Entry</strong> for subject-wise teachers.
@@ -386,8 +422,8 @@
       </div>
     </div>
 
-    <div class="card">
-      <h3>2. Post & Manage Live Notices</h3>
+    <div class="card hidden" id="sec-notices">
+      <h3>2. Post & Manage Live Notices (with Photo Upload)</h3>
       <div class="grid-2">
         <div class="form-group">
           <label>Notice Title</label>
@@ -402,11 +438,43 @@
         <label>Notice Details</label>
         <textarea id="newNoticeBody" rows="2" placeholder="Write full notice message here..."></textarea>
       </div>
+      <div class="form-group">
+        <label>Attach Notice Photo / Exam Routine Image (Optional)</label>
+        <input type="file" id="noticePhotoInput" accept="image/*" />
+      </div>
       <button class="btn btn-primary" onclick="publishLiveNotice()">Publish Notice Live</button>
+
+      <div id="editNoticeBox" class="edit-box hidden">
+        <h4 style="color:#92400e; margin-bottom:10px;">Edit Selected Notice</h4>
+        <input type="hidden" id="editNoticeId" />
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Notice Title</label>
+            <input type="text" id="editNoticeTitle" />
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="text" id="editNoticeDate" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notice Details</label>
+          <textarea id="editNoticeBody" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Replace / Add Notice Photo (Optional)</label>
+          <input type="file" id="editNoticePhotoInput" accept="image/*" />
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-success" onclick="saveEditedNotice()">Update Notice Live</button>
+          <button class="btn btn-outline" onclick="cancelEditNotice()">Cancel</button>
+        </div>
+      </div>
+
       <div id="adminNoticeList" style="margin-top:14px;"></div>
     </div>
 
-    <div class="card">
+    <div class="card hidden" id="sec-photos">
       <h3>3. Upload & Manage School Photos (Front View & Gallery)</h3>
       <div class="grid-2">
         <div class="form-group">
@@ -422,8 +490,8 @@
       <div class="thumb-grid" id="adminPhotoGrid"></div>
     </div>
 
-    <div class="card">
-      <h3>4. Add / Remove Faculty Members (with Photo)</h3>
+    <div class="card hidden" id="sec-teachers">
+      <h3>4. Add / Edit / Remove Faculty Members (with Photo)</h3>
       <div class="grid-2">
         <div class="form-group">
           <label>Teacher Name</label>
@@ -445,6 +513,36 @@
         </div>
       </div>
       <button class="btn btn-primary" onclick="addLiveTeacher()">Add Teacher with Photo Live</button>
+
+      <div id="editTeacherBox" class="edit-box hidden">
+        <h4 style="color:#92400e; margin-bottom:10px;">Edit Teacher Details & Photo</h4>
+        <input type="hidden" id="editTeacherId" />
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Teacher Name</label>
+            <input type="text" id="editTeacherName" />
+          </div>
+          <div class="form-group">
+            <label>Role / Designation</label>
+            <input type="text" id="editTeacherRole" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Subjects Taught</label>
+            <input type="text" id="editTeacherSubjects" />
+          </div>
+          <div class="form-group">
+            <label>Change Teacher Photo (Optional)</label>
+            <input type="file" id="editTeacherPhotoInput" accept="image/*" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-success" onclick="saveEditedTeacher()">Save Teacher Changes</button>
+          <button class="btn btn-outline" onclick="cancelEditTeacher()">Cancel</button>
+        </div>
+      </div>
+
       <div id="adminTeacherList" style="margin-top:14px;"></div>
     </div>
 
@@ -458,6 +556,7 @@ const DB_URL = "https://saiec-iswarpur-default-rtdb.asia-southeast1.firebasedata
 const SECRET_PIN = "SAIEC@2026";
 let isUnlocked = false;
 let currentMarksMode = "ALL";
+let activeSection = "marks";
 
 const DEFAULT_SUBJECTS_BY_CLASS = {
   "Nursery": ["English", "Odia", "Mathematics", "Drawing & Rhymes"],
@@ -534,6 +633,15 @@ function compressImageFile(file, maxWidth, quality, callback) {
   reader.readAsDataURL(file);
 }
 
+function openAdminSection(secName) {
+  activeSection = secName;
+  ["marks", "notices", "photos", "teachers"].forEach(k => {
+    document.getElementById("sec-" + k).classList.toggle("hidden", k !== secName);
+    document.getElementById("qnav-" + k).classList.toggle("active", k === secName);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function unlockAdmin() {
   const val = document.getElementById("adminPinInput").value.trim();
   if (val !== SECRET_PIN) {
@@ -544,6 +652,7 @@ function unlockAdmin() {
   document.getElementById("pinLockBox").classList.add("hidden");
   document.getElementById("adminDashboard").classList.remove("hidden");
   document.getElementById("lockBtn").classList.remove("hidden");
+  openAdminSection(activeSection);
   fetchLiveDatabase();
   showToast("Welcome! Admin Control Panel Unlocked.");
 }
@@ -901,11 +1010,17 @@ function renderAdminViews() {
   const nBox = document.getElementById("adminNoticeList");
   nBox.innerHTML = liveData.notices.slice().reverse().map(n => `
     <div class="list-row">
-      <div>
-        <strong>${escapeHtml(n.title)}</strong> <span style="font-size:0.8rem; color:var(--muted);">(${escapeHtml(n.date)})</span>
-        <div style="font-size:0.86rem; color:var(--muted);">${escapeHtml(n.body)}</div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        ${n.photoData ? `<img src="${n.photoData}" alt="${escapeHtml(n.title)}" class="notice-admin-thumb" />` : ""}
+        <div>
+          <strong>${escapeHtml(n.title)}</strong> <span style="font-size:0.8rem; color:var(--muted);">(${escapeHtml(n.date)})</span>
+          <div style="font-size:0.86rem; color:var(--muted);">${escapeHtml(n.body)}</div>
+        </div>
       </div>
-      <button class="btn btn-danger" onclick="deleteLiveNotice('${n.id}')">Delete</button>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-amber" onclick="startEditNotice('${n.id}')">Edit</button>
+        <button class="btn btn-danger" onclick="deleteLiveNotice('${n.id}')">Delete</button>
+      </div>
     </div>
   `).join("");
 
@@ -934,7 +1049,10 @@ function renderAdminViews() {
             <div style="font-size:0.85rem; color:var(--muted);">${escapeHtml(t.subjects)}</div>
           </div>
         </div>
-        <button class="btn btn-danger" onclick="deleteLiveTeacher('${t.id}')">Remove</button>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-amber" onclick="startEditTeacher('${t.id}')">Edit</button>
+          <button class="btn btn-danger" onclick="deleteLiveTeacher('${t.id}')">Remove</button>
+        </div>
       </div>
     `;
   }).join("");
@@ -942,20 +1060,94 @@ function renderAdminViews() {
   onClassChange();
 }
 
-async function publishLiveNotice() {
+async function storeNewNotice(title, date, body, photoData) {
+  liveData.notices.push({
+    id: "n_" + Date.now(),
+    title,
+    date,
+    body,
+    photoData: photoData || ""
+  });
+  await savePath("notices", liveData.notices);
+  document.getElementById("newNoticeTitle").value = "";
+  document.getElementById("newNoticeBody").value = "";
+  document.getElementById("noticePhotoInput").value = "";
+  renderAdminViews();
+  showToast("Notice published live with photo!");
+}
+
+function publishLiveNotice() {
   const title = document.getElementById("newNoticeTitle").value.trim();
   const date = document.getElementById("newNoticeDate").value.trim() || new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
   const body = document.getElementById("newNoticeBody").value.trim();
+  const photoFile = document.getElementById("noticePhotoInput").files[0];
+
   if (!title || !body) {
     showToast("Please enter Notice Title and Details.");
     return;
   }
-  liveData.notices.push({ id: "n_" + Date.now(), title, date, body });
+
+  if (photoFile) {
+    compressImageFile(photoFile, 900, 0.76, async function(compressedUrl) {
+      await storeNewNotice(title, date, body, compressedUrl);
+    });
+  } else {
+    storeNewNotice(title, date, body, "");
+  }
+}
+
+function startEditNotice(id) {
+  const n = liveData.notices.find(item => item.id === id);
+  if (!n) return;
+  document.getElementById("editNoticeId").value = n.id;
+  document.getElementById("editNoticeTitle").value = n.title || "";
+  document.getElementById("editNoticeDate").value = n.date || "";
+  document.getElementById("editNoticeBody").value = n.body || "";
+  document.getElementById("editNoticePhotoInput").value = "";
+  document.getElementById("editNoticeBox").classList.remove("hidden");
+  document.getElementById("editNoticeBox").scrollIntoView({ behavior: "smooth" });
+}
+
+function cancelEditNotice() {
+  document.getElementById("editNoticeBox").classList.add("hidden");
+}
+
+async function applyEditedNotice(id, title, date, body, newPhotoUrl) {
+  liveData.notices = liveData.notices.map(item => {
+    if (item.id !== id) return item;
+    return {
+      ...item,
+      title,
+      date,
+      body,
+      photoData: newPhotoUrl !== null ? newPhotoUrl : (item.photoData || "")
+    };
+  });
   await savePath("notices", liveData.notices);
-  document.getElementById("newNoticeTitle").value = "";
-  document.getElementById("newNoticeBody").value = "";
+  cancelEditNotice();
   renderAdminViews();
-  showToast("Notice published live on Student Website!");
+  showToast("Notice updated live!");
+}
+
+function saveEditedNotice() {
+  const id = document.getElementById("editNoticeId").value;
+  const title = document.getElementById("editNoticeTitle").value.trim();
+  const date = document.getElementById("editNoticeDate").value.trim();
+  const body = document.getElementById("editNoticeBody").value.trim();
+  const file = document.getElementById("editNoticePhotoInput").files[0];
+
+  if (!title || !body) {
+    showToast("Title and Details cannot be empty.");
+    return;
+  }
+
+  if (file) {
+    compressImageFile(file, 900, 0.76, async function(compressedUrl) {
+      await applyEditedNotice(id, title, date, body, compressedUrl);
+    });
+  } else {
+    applyEditedNotice(id, title, date, body, null);
+  }
 }
 
 async function deleteLiveNotice(id) {
@@ -1030,6 +1222,60 @@ function addLiveTeacher() {
     });
   } else {
     saveTeacherRecord(name, role, subjects, "");
+  }
+}
+
+function startEditTeacher(id) {
+  const t = liveData.teachers.find(item => item.id === id);
+  if (!t) return;
+  document.getElementById("editTeacherId").value = t.id;
+  document.getElementById("editTeacherName").value = t.name || "";
+  document.getElementById("editTeacherRole").value = t.role || "";
+  document.getElementById("editTeacherSubjects").value = t.subjects || "";
+  document.getElementById("editTeacherPhotoInput").value = "";
+  document.getElementById("editTeacherBox").classList.remove("hidden");
+  document.getElementById("editTeacherBox").scrollIntoView({ behavior: "smooth" });
+}
+
+function cancelEditTeacher() {
+  document.getElementById("editTeacherBox").classList.add("hidden");
+}
+
+async function applyEditedTeacher(id, name, role, subjects, newPhotoUrl) {
+  liveData.teachers = liveData.teachers.map(item => {
+    if (item.id !== id) return item;
+    return {
+      ...item,
+      name,
+      role,
+      subjects,
+      photoData: newPhotoUrl !== null ? newPhotoUrl : (item.photoData || "")
+    };
+  });
+  await savePath("teachers", liveData.teachers);
+  cancelEditTeacher();
+  renderAdminViews();
+  showToast("Teacher details updated live!");
+}
+
+function saveEditedTeacher() {
+  const id = document.getElementById("editTeacherId").value;
+  const name = document.getElementById("editTeacherName").value.trim();
+  const role = document.getElementById("editTeacherRole").value.trim();
+  const subjects = document.getElementById("editTeacherSubjects").value.trim();
+  const file = document.getElementById("editTeacherPhotoInput").files[0];
+
+  if (!name || !role) {
+    showToast("Teacher Name and Role cannot be empty.");
+    return;
+  }
+
+  if (file) {
+    compressImageFile(file, 360, 0.75, async function(photoDataUrl) {
+      await applyEditedTeacher(id, name, role, subjects, photoDataUrl);
+    });
+  } else {
+    applyEditedTeacher(id, name, role, subjects, null);
   }
 }
 
