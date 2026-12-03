@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SAIEC Teacher Admin Control Panel — Iswarpur</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-dark: #172554;
+    --accent: #d97706;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --success: #059669;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Oriya', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    background: var(--primary-dark);
+    color: #fff;
+    padding: 14px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.04);
+  }
+  .card h3 {
+    color: var(--primary);
+    font-size: 1.2rem;
+    margin-bottom: 12px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    background: #fff;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-danger { background: #fee2e2; color: var(--danger); padding: 6px 12px; font-size: 0.8rem; }
+  .btn-white { background: #fff; color: var(--primary-dark); font-size: 0.82rem; padding: 7px 12px; }
+
+  .table-wrap { overflow-x: auto; margin-top: 12px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  th, td {
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  th { background: #e2e8f0; color: var(--primary-dark); }
+
+  .list-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-top: 10px;
+    background: #f8fafc;
+  }
+  .thumb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .thumb-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .thumb-card img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    display: block;
+  }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--primary-dark);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    z-index: 999;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <strong>SAIEC TEACHER ADMIN PANEL</strong>
+      <div style="font-size:0.78rem; color:#cbd5e1;">Private Control Dashboard • Iswarpur</div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <a href="index.html" target="_blank" class="btn btn-white">Open Student Website ↗</a>
+      <button id="lockBtn" class="btn btn-danger hidden" onclick="lockAdmin()">Lock</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- LOCK SCREEN -->
+  <div id="pinLockBox" class="card" style="max-width:420px; margin:40px auto;">
+    <h3>Teacher Security Login</h3>
+    <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">
+      Enter your secret Faculty PIN to upload or edit Notices, Marks, Photos, and Teachers.
+    </p>
+    <div class="form-group">
+      <label>Secret Faculty PIN</label>
+      <input type="password" id="adminPinInput" placeholder="Enter secret PIN" onkeyup="if(event.key==='Enter') unlockAdmin()" />
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="unlockAdmin()">Unlock Admin Dashboard</button>
+  </div>
+
+  <!-- UNLOCKED DASHBOARD -->
+  <div id="adminDashboard" class="hidden">
+
+    <!-- 1. MANAGE NOTICES -->
+    <div class="card">
+      <h3>1. Post & Manage Live Notices</h3>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Notice Title</label>
+          <input type="text" id="newNoticeTitle" placeholder="e.g. Half-Yearly Exam Routine 2026" />
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="text" id="newNoticeDate" placeholder="e.g. 04 December 2026" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notice Details</label>
+        <textarea id="newNoticeBody" rows="2" placeholder="Write full notice message here..."></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="publishLiveNotice()">Publish Notice Live</button>
+      <div id="adminNoticeList" style="margin-top:14px;"></div>
+    </div>
+
+    <!-- 2. MANAGE STUDENT MARKS -->
+    <div class="card">
+      <h3>2. Upload / Edit Student Marks</h3>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Select Class</label>
+          <select id="adminMarksClass" onchange="loadMarksEditor()">
+            <option value="Nursery">Nursery</option>
+            <option value="LKG">LKG</option>
+            <option value="UKG">UKG</option>
+            <option value="Class I">Class I</option>
+            <option value="Class II">Class II</option>
+            <option value="Class III">Class III</option>
+            <option value="Class IV">Class IV</option>
+            <option value="Class V">Class V</option>
+            <option value="Class VI" selected>Class VI</option>
+            <option value="Class VII">Class VII</option>
+            <option value="Class VIII">Class VIII</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Subject Name</label>
+          <input type="text" id="adminMarksSubject" value="Mathematics" placeholder="e.g. Mathematics, Science, English" onchange="loadMarksEditor()" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:85px;">Roll No</th>
+              <th>Student Name</th>
+              <th style="width:95px;">Written (80)</th>
+              <th style="width:90px;">Project (10)</th>
+              <th style="width:85px;">Oral (10)</th>
+              <th style="width:80px;">Total</th>
+              <th style="width:70px;">Del</th>
+            </tr>
+          </thead>
+          <tbody id="marksEditorBody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+        <button class="btn btn-outline" onclick="addStudentRow()">+ Add Student Row</button>
+        <button class="btn btn-primary" onclick="saveLiveMarks()">Save Marks Live</button>
+      </div>
+    </div>
+
+    <!-- 3. UPLOAD & MANAGE PHOTOS -->
+    <div class="card">
+      <h3>3. Upload & Manage School Photos</h3>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Choose Photo from Phone/Laptop</label>
+          <input type="file" id="photoFileInput" accept="image/*" />
+        </div>
+        <div class="form-group">
+          <label>Photo Caption / Title</label>
+          <input type="text" id="photoCaptionInput" placeholder="e.g. Science Exhibition 2026" />
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="uploadLivePhoto()">Upload Photo Live</button>
+      <div class="thumb-grid" id="adminPhotoGrid"></div>
+    </div>
+
+    <!-- 4. MANAGE TEACHERS -->
+    <div class="card">
+      <h3>4. Add / Remove Faculty Members</h3>
+      <div class="grid-3">
+        <div class="form-group">
+          <label>Teacher Name</label>
+          <input type="text" id="newTeacherName" placeholder="e.g. Jyotiranjan Behera" />
+        </div>
+        <div class="form-group">
+          <label>Role / Designation</label>
+          <input type="text" id="newTeacherRole" placeholder="e.g. Class Teacher (Class VI)" />
+        </div>
+        <div class="form-group">
+          <label>Subjects Taught</label>
+          <input type="text" id="newTeacherSubjects" placeholder="e.g. Mathematics, Science, Computer" />
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addLiveTeacher()">Add Teacher Live</button>
+      <div id="adminTeacherList" style="margin-top:14px;"></div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const DB_URL = "https://saiec-iswarpur-default-rtdb.asia-southeast1.firebasedatabase.app";
+const SECRET_PIN = "SAIEC@2026";
+let isUnlocked = false;
+
+const DEFAULT_TEACHERS = [
+  { id: "t1", name: "Gayadhar Sir", role: "Principal", subjects: "School Administration & Guidance" },
+  { id: "t2", name: "Jyotiranjan Behera", role: "Class Teacher (Class VI)", subjects: "Mathematics, Science & Computer" },
+  { id: "t3", name: "Pintu Sir", role: "Assistant Teacher", subjects: "Sanskrit" },
+  { id: "t4", name: "Sasmita Madam", role: "Assistant Teacher", subjects: "English & Mathematics" },
+  { id: "t5", name: "Sushree Madam", role: "Assistant Teacher", subjects: "English, History & Odia" },
+  { id: "t6", name: "Mukti Sir", role: "Assistant Teacher", subjects: "Odia & Environmental Science" },
+  { id: "t7", name: "Radha Sir", role: "Assistant Teacher", subjects: "English, Geography & Hindi" },
+  { id: "t8", name: "Sagar Sir", role: "Assistant Teacher", subjects: "Odia" }
+];
+
+let liveData = {
+  teachers: [],
+  notices: [],
+  photos: [],
+  marks: {}
+};
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  setTimeout(() => t.classList.add("hidden"), 3200);
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function sanitizeKey(str) {
+  return String(str).trim().replace(/[.#$\[\]\/]/g, "_");
+}
+
+function unlockAdmin() {
+  const val = document.getElementById("adminPinInput").value.trim();
+  if (val !== SECRET_PIN) {
+    showToast("Wrong PIN! Please enter exact secret PIN.");
+    return;
+  }
+  isUnlocked = true;
+  document.getElementById("pinLockBox").classList.add("hidden");
+  document.getElementById("adminDashboard").classList.remove("hidden");
+  document.getElementById("lockBtn").classList.remove("hidden");
+  fetchLiveDatabase();
+  showToast("Welcome! Admin Control Panel Unlocked.");
+}
+
+function lockAdmin() {
+  isUnlocked = false;
+  document.getElementById("adminPinInput").value = "";
+  document.getElementById("pinLockBox").classList.remove("hidden");
+  document.getElementById("adminDashboard").classList.add("hidden");
+  document.getElementById("lockBtn").classList.add("hidden");
+  showToast("Panel Locked.");
+}
+
+async function fetchLiveDatabase() {
+  try {
+    const res = await fetch(`${DB_URL}/.json`);
+    const data = await res.json();
+    if (data) {
+      liveData.teachers = Array.isArray(data.teachers) ? data.teachers.filter(Boolean) : (data.teachers ? Object.values(data.teachers) : DEFAULT_TEACHERS);
+      liveData.notices = Array.isArray(data.notices) ? data.notices.filter(Boolean) : (data.notices ? Object.values(data.notices) : []);
+      liveData.photos = Array.isArray(data.photos) ? data.photos.filter(Boolean) : (data.photos ? Object.values(data.photos) : []);
+      liveData.marks = data.marks || {};
+    } else {
+      liveData.teachers = DEFAULT_TEACHERS;
+    }
+    renderAdminViews();
+  } catch (e) {
+    showToast("Error connecting to Firebase Database.");
+  }
+}
+
+async function savePath(path, payload) {
+  const res = await fetch(`${DB_URL}/${path}.json`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) throw new Error("Save failed");
+}
+
+function renderAdminViews() {
+  // Notices
+  const nBox = document.getElementById("adminNoticeList");
+  nBox.innerHTML = liveData.notices.slice().reverse().map(n => `
+    <div class="list-row">
+      <div>
+        <strong>${escapeHtml(n.title)}</strong> <span style="font-size:0.8rem; color:var(--muted);">(${escapeHtml(n.date)})</span>
+        <div style="font-size:0.86rem; color:var(--muted);">${escapeHtml(n.body)}</div>
+      </div>
+      <button class="btn btn-danger" onclick="deleteLiveNotice('${n.id}')">Delete</button>
+    </div>
+  `).join("");
+
+  // Photos
+  const pGrid = document.getElementById("adminPhotoGrid");
+  pGrid.innerHTML = liveData.photos.slice().reverse().map(p => `
+    <div class="thumb-card">
+      <img src="${p.imageData}" alt="${escapeHtml(p.caption)}" />
+      <div style="padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <span style="font-size:0.82rem; font-weight:700;">${escapeHtml(p.caption)}</span>
+        <button class="btn btn-danger" onclick="deleteLivePhoto('${p.id}')">Delete</button>
+      </div>
+    </div>
+  `).join("");
+
+  // Teachers
+  const tBox = document.getElementById("adminTeacherList");
+  tBox.innerHTML = liveData.teachers.map(t => `
+    <div class="list-row">
+      <div>
+        <strong>${escapeHtml(t.name)}</strong> — <span style="color:var(--accent); font-weight:600;">${escapeHtml(t.role)}</span>
+        <div style="font-size:0.85rem; color:var(--muted);">${escapeHtml(t.subjects)}</div>
+      </div>
+      <button class="btn btn-danger" onclick="deleteLiveTeacher('${t.id}')">Remove</button>
+    </div>
+  `).join("");
+
+  loadMarksEditor();
+}
+
+// 1. Notices
+async function publishLiveNotice() {
+  const title = document.getElementById("newNoticeTitle").value.trim();
+  const date = document.getElementById("newNoticeDate").value.trim() || new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
+  const body = document.getElementById("newNoticeBody").value.trim();
+  if (!title || !body) {
+    showToast("Please enter Notice Title and Details.");
+    return;
+  }
+  liveData.notices.push({ id: "n_" + Date.now(), title, date, body });
+  await savePath("notices", liveData.notices);
+  document.getElementById("newNoticeTitle").value = "";
+  document.getElementById("newNoticeBody").value = "";
+  renderAdminViews();
+  showToast("Notice published live on Student Website!");
+}
+
+async function deleteLiveNotice(id) {
+  liveData.notices = liveData.notices.filter(n => n.id !== id);
+  await savePath("notices", liveData.notices);
+  renderAdminViews();
+  showToast("Notice deleted.");
+}
+
+// 2. Marks
+function loadMarksEditor() {
+  const cls = sanitizeKey(document.getElementById("adminMarksClass").value);
+  const subj = sanitizeKey(document.getElementById("adminMarksSubject").value || "General");
+  const list = (liveData.marks[cls] && liveData.marks[cls][subj]) ? liveData.marks[cls][subj] : [];
+  const tbody = document.getElementById("marksEditorBody");
+  tbody.innerHTML = "";
+  if (!list.length) {
+    addStudentRow("01", "", "", "", "");
+    return;
+  }
+  list.forEach(s => addStudentRow(s.roll, s.name, s.written, s.project, s.oral));
+}
+
+function addStudentRow(roll = "", name = "", written = "", project = "", oral = "") {
+  const tbody = document.getElementById("marksEditorBody");
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><input type="text" class="m-roll" value="${escapeHtml(roll)}" placeholder="01"></td>
+    <td><input type="text" class="m-name" value="${escapeHtml(name)}" placeholder="Student Name"></td>
+    <td><input type="number" class="m-written" min="0" max="80" value="${escapeHtml(written)}" oninput="updateRowTotal(this)"></td>
+    <td><input type="number" class="m-project" min="0" max="10" value="${escapeHtml(project)}" oninput="updateRowTotal(this)"></td>
+    <td><input type="number" class="m-oral" min="0" max="10" value="${escapeHtml(oral)}" oninput="updateRowTotal(this)"></td>
+    <td class="m-total" style="font-weight:700;">${(Number(written)||0)+(Number(project)||0)+(Number(oral)||0)}</td>
+    <td><button class="btn btn-danger" onclick="this.closest('tr').remove()">X</button></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function updateRowTotal(el) {
+  const tr = el.closest("tr");
+  const w = Number(tr.querySelector(".m-written").value) || 0;
+  const p = Number(tr.querySelector(".m-project").value) || 0;
+  const o = Number(tr.querySelector(".m-oral").value) || 0;
+  tr.querySelector(".m-total").textContent = w + p + o;
+}
+
+async function saveLiveMarks() {
+  const clsRaw = document.getElementById("adminMarksClass").value;
+  const subjRaw = document.getElementById("adminMarksSubject").value.trim() || "General";
+  const cls = sanitizeKey(clsRaw);
+  const subj = sanitizeKey(subjRaw);
+
+  const rows = Array.from(document.querySelectorAll("#marksEditorBody tr"));
+  const records = [];
+  for (const tr of rows) {
+    const roll = tr.querySelector(".m-roll").value.trim();
+    const name = tr.querySelector(".m-name").value.trim();
+    const written = Number(tr.querySelector(".m-written").value) || 0;
+    const project = Number(tr.querySelector(".m-project").value) || 0;
+    const oral = Number(tr.querySelector(".m-oral").value) || 0;
+    if (roll || name) {
+      records.push({
+        roll,
+        name,
+        subjectName: subjRaw,
+        written,
+        project,
+        oral,
+        total: written + project + oral
+      });
+    }
+  }
+
+  if (!liveData.marks[cls]) liveData.marks[cls] = {};
+  liveData.marks[cls][subj] = records;
+  await savePath(`marks/${cls}/${subj}`, records);
+  showToast(`Saved ${records.length} records for ${clsRaw} (${subjRaw})!`);
+}
+
+// 3. Photos
+function uploadLivePhoto() {
+  const fileInput = document.getElementById("photoFileInput");
+  const caption = document.getElementById("photoCaptionInput").value.trim() || "SAIEC Campus Activity";
+  const file = fileInput.files[0];
+  if (!file) {
+    showToast("Please select a photo first.");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = async function() {
+      const canvas = document.createElement("canvas");
+      const maxWidth = 800;
+      const scale = Math.min(1, maxWidth / img.width);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+
+      liveData.photos.push({
+        id: "p_" + Date.now(),
+        caption,
+        imageData: compressedDataUrl
+      });
+      await savePath("photos", liveData.photos);
+      fileInput.value = "";
+      document.getElementById("photoCaptionInput").value = "";
+      renderAdminViews();
+      showToast("Photo uploaded live to Student Website!");
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function deleteLivePhoto(id) {
+  liveData.photos = liveData.photos.filter(p => p.id !== id);
+  await savePath("photos", liveData.photos);
+  renderAdminViews();
+  showToast("Photo deleted.");
+}
+
+// 4. Teachers
+async function addLiveTeacher() {
+  const name = document.getElementById("newTeacherName").value.trim();
+  const role = document.getElementById("newTeacherRole").value.trim();
+  const subjects = document.getElementById("newTeacherSubjects").value.trim();
+  if (!name || !role) {
+    showToast("Please enter Teacher Name and Role.");
+    return;
+  }
+  liveData.teachers.push({
+    id: "t_" + Date.now(),
+    name,
+    role,
+    subjects: subjects || "All Subjects"
+  });
+  await savePath("teachers", liveData.teachers);
+  document.getElementById("newTeacherName").value = "";
+  document.getElementById("newTeacherRole").value = "";
+  document.getElementById("newTeacherSubjects").value = "";
+  renderAdminViews();
+  showToast("Teacher added live!");
+}
+
+async function deleteLiveTeacher(id) {
+  liveData.teachers = liveData.teachers.filter(t => t.id !== id);
+  await savePath("teachers", liveData.teachers);
+  renderAdminViews();
+  showToast("Teacher removed.");
+}
+</script>
+</body>
+</html>
