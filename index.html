@@ -269,6 +269,8 @@
   .btn-glass:hover { background: rgba(255,255,255,0.24); }
   .btn-primary { background: var(--primary); color: #fff; }
   .btn-primary:hover { background: #172554; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #047857; }
 
   .container {
     max-width: 1160px;
@@ -430,6 +432,27 @@
     font-weight: 800;
     color: #dc2626;
     margin: 8px 0;
+  }
+  .pay-panel-box {
+    margin-top: 14px;
+    background: #ffffff;
+    border: 1.5px solid #fecaca;
+    border-radius: 12px;
+    padding: 16px;
+    color: var(--text);
+  }
+  .upi-box {
+    background: #f8fafc;
+    border: 1px dashed var(--primary);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    font-size: 0.88rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .marksheet {
@@ -708,6 +731,13 @@ const DB_URL = "https://saiec-iswarpur-default-rtdb.asia-southeast1.firebasedata
 const EXAM_NAME = "Half Yearly Exam 2026";
 const STUDENT_PAGES = ["home", "about", "academics", "teachers", "notices", "gallery", "results"];
 
+const DEFAULT_FEE_SETTINGS = {
+  upiId: "Sagarikaparida66@okaxis",
+  upiId2: "8457905801-5@ybl",
+  payeeName: "Sri Aurobindo Integral Education Centre",
+  note: "Pay pending school due via any of the school UPI IDs and submit payment confirmation to unlock your Half Yearly Exam 2026 result."
+};
+
 const SUBJECT_FULL_MARKS_CONFIG = [
   { name: "Odia", maxMarks: 100, class8MaxMarks: 100 },
   { name: "English", maxMarks: 100, class8MaxMarks: 100 },
@@ -749,7 +779,7 @@ const DEFAULT_NOTICES = [
     id: "n1",
     date: "04 December 2026",
     title: "Half Yearly Exam 2026 Result & School Dues Notice",
-    body: "Students can check their Half Yearly Exam 2026 marksheet by entering their Class and Roll Number. Students with pending school dues must clear their dues to view their result.",
+    body: "Students can check their Half Yearly Exam 2026 marksheet by entering their Class and Roll Number. Students with pending school dues can view their due amount and pay online or submit payment details.",
     photoData: ""
   }
 ];
@@ -759,7 +789,9 @@ let liveData = {
   notices: [],
   photos: [],
   marks: {},
-  dues: {}
+  dues: {},
+  payments: [],
+  feeSettings: { ...DEFAULT_FEE_SETTINGS }
 };
 
 function openStudentPage(pageName) {
@@ -777,7 +809,7 @@ function showToast(msg) {
   const t = document.getElementById("toast");
   t.textContent = msg;
   t.classList.remove("hidden");
-  setTimeout(() => t.classList.add("hidden"), 3000);
+  setTimeout(() => t.classList.add("hidden"), 3200);
 }
 
 function escapeHtml(str) {
@@ -813,12 +845,22 @@ async function fetchLiveDatabase() {
       liveData.photos = [];
       liveData.marks = {};
       liveData.dues = {};
+      liveData.payments = [];
+      liveData.feeSettings = { ...DEFAULT_FEE_SETTINGS };
     } else {
       liveData.teachers = Array.isArray(data.teachers) ? data.teachers.filter(Boolean) : (data.teachers ? Object.values(data.teachers) : DEFAULT_TEACHERS);
       liveData.notices = Array.isArray(data.notices) ? data.notices.filter(Boolean) : (data.notices ? Object.values(data.notices) : []);
       liveData.photos = Array.isArray(data.photos) ? data.photos.filter(Boolean) : (data.photos ? Object.values(data.photos) : []);
       liveData.marks = data.marks || {};
       liveData.dues = data.dues || {};
+      liveData.payments = Array.isArray(data.payments) ? data.payments.filter(Boolean) : (data.payments ? Object.values(data.payments) : []);
+      const rawFee = data.feeSettings || {};
+      liveData.feeSettings = {
+        ...DEFAULT_FEE_SETTINGS,
+        ...rawFee,
+        upiId: rawFee.upiId || DEFAULT_FEE_SETTINGS.upiId,
+        upiId2: rawFee.upiId2 !== undefined ? rawFee.upiId2 : DEFAULT_FEE_SETTINGS.upiId2
+      };
     }
     renderAll();
   } catch (err) {
@@ -920,6 +962,74 @@ function findStudentDueRecord(clsKey, rollNorm) {
   return list.find(d => normalizeRoll(d.roll) === rollNorm) || null;
 }
 
+function buildUpiPaymentLink(upiId, payeeName, amount, noteText) {
+  const cleanUpi = encodeURIComponent(String(upiId || "").trim());
+  const cleanName = encodeURIComponent(String(payeeName || "SAIEC Iswarpur").trim());
+  const cleanAmt = encodeURIComponent(String(amount || 0));
+  const cleanNote = encodeURIComponent(String(noteText || "School Due").trim());
+  return `upi://pay?pa=${cleanUpi}&pn=${cleanName}&am=${cleanAmt}&cu=INR&tn=${cleanNote}`;
+}
+
+function copyTextValue(val, label) {
+  if (!val) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(val).then(() => showToast(`${label} copied: ${val}`)).catch(() => showToast(`${label}: ${val}`));
+  } else {
+    showToast(`${label}: ${val}`);
+  }
+}
+
+async function submitDuePaymentRecord(clsRaw, rollDisplay, studentName, dueAmount) {
+  const payAmtInput = document.getElementById("payAmountInput");
+  const txnInput = document.getElementById("payTxnRefInput");
+  const payAmount = Number(payAmtInput ? payAmtInput.value : dueAmount) || 0;
+  const txnRef = txnInput ? txnInput.value.trim() : "";
+
+  if (payAmount <= 0) {
+    showToast("Please enter a valid payment amount.");
+    return;
+  }
+  if (!txnRef) {
+    showToast("Please enter UPI Transaction ID / UTR / Payment Reference.");
+    return;
+  }
+
+  const paymentEntry = {
+    id: "pay_" + Date.now(),
+    className: clsRaw,
+    roll: rollDisplay,
+    studentName: studentName || "Student",
+    pendingDueAtTime: dueAmount,
+    paidAmount: payAmount,
+    txnRef: txnRef,
+    paidAt: new Date().toLocaleString("en-IN"),
+    status: "Submitted"
+  };
+
+  const nextPayments = [...(liveData.payments || []), paymentEntry];
+  const res = await fetch(`${DB_URL}/payments.json`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(nextPayments)
+  });
+
+  if (!res.ok) {
+    showToast("Could not record payment. Please try again.");
+    return;
+  }
+
+  liveData.payments = nextPayments;
+  const statusBox = document.getElementById("paymentSubmitStatus");
+  if (statusBox) {
+    statusBox.innerHTML = `
+      <div style="background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; padding:12px; border-radius:10px; margin-top:10px; font-size:0.88rem;">
+        <strong>Payment Details Submitted!</strong> Paid <strong>₹${payAmount.toLocaleString("en-IN")}</strong> (Ref: <strong>${escapeHtml(txnRef)}</strong>). Once verified by the school admin in the Admin Panel, your result will unlock automatically.
+      </div>
+    `;
+  }
+  showToast("Payment details submitted to school admin!");
+}
+
 function searchStudentResult() {
   const clsRaw = document.getElementById("resClassSelect").value;
   const cls = sanitizeKey(clsRaw);
@@ -939,6 +1049,41 @@ function searchStudentResult() {
   if (dueAmount > 0) {
     const studentDueName = dueRec && dueRec.name ? dueRec.name : "Student";
     const dueRemark = dueRec && dueRec.remark ? dueRec.remark : "School fee / due is pending.";
+    const displayDueRoll = (dueRec && dueRec.roll) ? dueRec.roll : rollRawInput;
+    const upiId1 = (liveData.feeSettings && liveData.feeSettings.upiId) || DEFAULT_FEE_SETTINGS.upiId;
+    const upiId2 = (liveData.feeSettings && liveData.feeSettings.upiId2) || "";
+    const payeeName = (liveData.feeSettings && liveData.feeSettings.payeeName) || DEFAULT_FEE_SETTINGS.payeeName;
+    const feeNote = (liveData.feeSettings && liveData.feeSettings.note) || DEFAULT_FEE_SETTINGS.note;
+    const upiHref1 = buildUpiPaymentLink(
+      upiId1,
+      payeeName,
+      dueAmount,
+      `${EXAM_NAME} Due - ${clsRaw} Roll ${displayDueRoll} (${studentDueName})`
+    );
+    const upiHref2 = upiId2 ? buildUpiPaymentLink(
+      upiId2,
+      payeeName,
+      dueAmount,
+      `${EXAM_NAME} Due - ${clsRaw} Roll ${displayDueRoll} (${studentDueName})`
+    ) : "";
+
+    const safeNameAttr = escapeHtml(studentDueName);
+    const safeRollAttr = escapeHtml(displayDueRoll);
+    const safeClsAttr = escapeHtml(clsRaw);
+
+    const upi2Html = upiId2 ? `
+          <div class="upi-box">
+            <div>
+              <div style="font-size:0.78rem; color:var(--muted);">School UPI ID 2</div>
+              <strong style="color:var(--primary-dark);">${escapeHtml(upiId2)}</strong>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-white" style="border:1.5px solid var(--border); padding:7px 12px; font-size:0.82rem;" onclick="copyTextValue('${escapeHtml(upiId2)}', 'UPI ID 2')">Copy UPI ID 2</button>
+              <a href="${escapeHtml(upiHref2)}" class="btn btn-success" style="padding:8px 14px; font-size:0.84rem;">Pay ₹${dueAmount.toLocaleString("en-IN")} via UPI 2 ↗</a>
+            </div>
+          </div>
+    ` : "";
+
     out.innerHTML = `
       <div class="due-alert-box">
         <span class="due-badge">RESULT WITHHELD — SCHOOL DUE PENDING</span>
@@ -948,12 +1093,42 @@ function searchStudentResult() {
         <p style="font-size:0.93rem;">
           <strong>Student Name:</strong> ${escapeHtml(studentDueName)} &nbsp;|&nbsp;
           <strong>Class:</strong> ${escapeHtml(clsRaw)} &nbsp;|&nbsp;
-          <strong>Roll No:</strong> ${escapeHtml(dueRec.roll || rollRawInput)}
+          <strong>Roll No:</strong> ${escapeHtml(displayDueRoll)}
         </p>
         <div class="due-amount-big">Pending Due Amount: ₹${dueAmount.toLocaleString("en-IN")}</div>
         <p style="font-size:0.9rem; color:#7f1d1d;">
-          <strong>Note:</strong> ${escapeHtml(dueRemark)} Please clear your pending school due of <strong>₹${dueAmount.toLocaleString("en-IN")}</strong> to view your ${escapeHtml(EXAM_NAME)} result.
+          <strong>Note:</strong> ${escapeHtml(dueRemark)} ${escapeHtml(feeNote)}
         </p>
+
+        <div class="pay-panel-box">
+          <strong style="color:var(--primary); font-size:0.98rem;">Pay Pending School Due Online</strong>
+          <div class="upi-box">
+            <div>
+              <div style="font-size:0.78rem; color:var(--muted);">School UPI ID 1</div>
+              <strong style="color:var(--primary-dark);">${escapeHtml(upiId1)}</strong>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-white" style="border:1.5px solid var(--border); padding:7px 12px; font-size:0.82rem;" onclick="copyTextValue('${escapeHtml(upiId1)}', 'UPI ID 1')">Copy UPI ID 1</button>
+              <a href="${escapeHtml(upiHref1)}" class="btn btn-success" style="padding:8px 14px; font-size:0.84rem;">Pay ₹${dueAmount.toLocaleString("en-IN")} via UPI 1 ↗</a>
+            </div>
+          </div>
+          ${upi2Html}
+
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="form-group" style="margin-bottom:8px;">
+              <label>Paid Amount (₹)</label>
+              <input type="number" id="payAmountInput" min="1" value="${dueAmount}" />
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label>UPI Transaction ID / UTR No.</label>
+              <input type="text" id="payTxnRefInput" placeholder="e.g. 634819204512" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="submitDuePaymentRecord('${safeClsAttr}', '${safeRollAttr}', '${safeNameAttr}', ${dueAmount})">
+            Submit Payment Confirmation
+          </button>
+          <div id="paymentSubmitStatus"></div>
+        </div>
       </div>
     `;
     return;

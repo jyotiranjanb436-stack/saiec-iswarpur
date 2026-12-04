@@ -330,7 +330,7 @@
 
     <div class="quick-nav">
       <button class="q-link active" id="qnav-marks" onclick="openAdminSection('marks')">1. Half Yearly Marks</button>
-      <button class="q-link" id="qnav-dues" onclick="openAdminSection('dues')">2. School Dues Control</button>
+      <button class="q-link" id="qnav-dues" onclick="openAdminSection('dues')">2. School Dues & UPI</button>
       <button class="q-link" id="qnav-notices" onclick="openAdminSection('notices')">3. Notices & Photo</button>
       <button class="q-link" id="qnav-photos" onclick="openAdminSection('photos')">4. School Photos</button>
       <button class="q-link" id="qnav-teachers" onclick="openAdminSection('teachers')">5. Teachers & Photo</button>
@@ -426,10 +426,33 @@
     </div>
 
     <div class="card hidden" id="sec-dues">
-      <h3>2. Student School Dues Control (Result Lock / Pending Due Amount)</h3>
+      <h3>2. Student School Dues Control & Online UPI Payment Settings</h3>
       <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
-        Enter <strong>Pending Due Amount (₹)</strong> for any student who has not cleared their school due. If Due Amount is <strong>greater than 0</strong>, the student cannot view their result and will see their exact pending due amount! Set Due Amount to <strong>0</strong> (or delete the row) once paid.
+        Set the school <strong>UPI ID</strong> and <strong>Payee Name</strong> so students with pending dues can pay directly via UPI app and submit their transaction ID. Once verified, set their Pending Due to <strong>0</strong> to unlock their result.
       </p>
+
+      <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:16px;">
+        <h4 style="color:var(--primary-dark); font-size:1rem; margin-bottom:10px;">School UPI Payment Settings</h4>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>School UPI ID 1</label>
+            <input type="text" id="feeUpiIdInput" placeholder="e.g. Sagarikaparida66@okaxis" />
+          </div>
+          <div class="form-group">
+            <label>School UPI ID 2 (Optional)</label>
+            <input type="text" id="feeUpiId2Input" placeholder="e.g. 8457905801-5@ybl" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Payee / School Name</label>
+          <input type="text" id="feePayeeNameInput" placeholder="e.g. Sri Aurobindo Integral Education Centre" />
+        </div>
+        <div class="form-group">
+          <label>Payment Instruction Note</label>
+          <input type="text" id="feeNoteInput" placeholder="e.g. Pay due via UPI and submit UTR to unlock result." />
+        </div>
+        <button class="btn btn-primary" onclick="saveFeeSettingsLive()">Save UPI Settings Live</button>
+      </div>
 
       <div class="grid-2" style="max-width:460px;">
         <div class="form-group">
@@ -468,6 +491,11 @@
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
         <button class="btn btn-outline" onclick="addDueStudentRow()">+ Add Student Due</button>
         <button class="btn btn-success" onclick="saveDuesLive()">Save School Dues Live</button>
+      </div>
+
+      <div style="margin-top:24px;">
+        <h4 style="color:var(--primary); font-size:1.05rem; margin-bottom:8px;">Submitted Student Payment Confirmations</h4>
+        <div id="adminPaymentsList"></div>
       </div>
     </div>
 
@@ -607,6 +635,13 @@ let isUnlocked = false;
 let currentMarksMode = "ALL";
 let activeSection = "marks";
 
+const DEFAULT_FEE_SETTINGS = {
+  upiId: "Sagarikaparida66@okaxis",
+  upiId2: "8457905801-5@ybl",
+  payeeName: "Sri Aurobindo Integral Education Centre",
+  note: "Pay pending school due via any of the school UPI IDs and submit payment confirmation to unlock your Half Yearly Exam 2026 result."
+};
+
 const SUBJECT_FULL_MARKS_CONFIG = [
   { name: "Odia", maxMarks: 100, class8MaxMarks: 100 },
   { name: "English", maxMarks: 100, class8MaxMarks: 100 },
@@ -651,6 +686,8 @@ let liveData = {
   photos: [],
   marks: {},
   dues: {},
+  payments: [],
+  feeSettings: { ...DEFAULT_FEE_SETTINGS },
   classSubjects: {}
 };
 
@@ -702,7 +739,11 @@ function openAdminSection(secName) {
     document.getElementById("sec-" + k).classList.toggle("hidden", k !== secName);
     document.getElementById("qnav-" + k).classList.toggle("active", k === secName);
   });
-  if (secName === "dues") loadDuesEditor();
+  if (secName === "dues") {
+    populateFeeSettingsInputs();
+    loadDuesEditor();
+    renderPaymentsList();
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -740,6 +781,14 @@ async function fetchLiveDatabase() {
       liveData.photos = Array.isArray(data.photos) ? data.photos.filter(Boolean) : (data.photos ? Object.values(data.photos) : []);
       liveData.marks = data.marks || {};
       liveData.dues = data.dues || {};
+      liveData.payments = Array.isArray(data.payments) ? data.payments.filter(Boolean) : (data.payments ? Object.values(data.payments) : []);
+      const rawFee = data.feeSettings || {};
+      liveData.feeSettings = {
+        ...DEFAULT_FEE_SETTINGS,
+        ...rawFee,
+        upiId: rawFee.upiId || DEFAULT_FEE_SETTINGS.upiId,
+        upiId2: rawFee.upiId2 !== undefined ? rawFee.upiId2 : DEFAULT_FEE_SETTINGS.upiId2
+      };
       liveData.classSubjects = data.classSubjects || {};
     } else {
       liveData.teachers = DEFAULT_TEACHERS;
@@ -761,6 +810,33 @@ async function savePath(path, payload) {
     showToast("Database Save Error! Check Firebase Rules.");
     throw new Error("Save failed: " + errText);
   }
+}
+
+function populateFeeSettingsInputs() {
+  const fs = liveData.feeSettings || DEFAULT_FEE_SETTINGS;
+  document.getElementById("feeUpiIdInput").value = fs.upiId || "";
+  document.getElementById("feeUpiId2Input").value = fs.upiId2 || "";
+  document.getElementById("feePayeeNameInput").value = fs.payeeName || "";
+  document.getElementById("feeNoteInput").value = fs.note || "";
+}
+
+async function saveFeeSettingsLive() {
+  const upiId = document.getElementById("feeUpiIdInput").value.trim();
+  const upiId2 = document.getElementById("feeUpiId2Input").value.trim();
+  const payeeName = document.getElementById("feePayeeNameInput").value.trim() || DEFAULT_FEE_SETTINGS.payeeName;
+  const note = document.getElementById("feeNoteInput").value.trim() || DEFAULT_FEE_SETTINGS.note;
+
+  if (!upiId && !upiId2) {
+    showToast("Please enter at least one valid School UPI ID.");
+    return;
+  }
+
+  const primaryUpi = upiId || upiId2;
+  const secondaryUpi = upiId ? upiId2 : "";
+  const nextSettings = { upiId: primaryUpi, upiId2: secondaryUpi, payeeName, note };
+  liveData.feeSettings = nextSettings;
+  await savePath("feeSettings", nextSettings);
+  showToast("Both School UPI IDs saved live!");
 }
 
 function getSubjectsForClass(clsKey) {
@@ -1117,6 +1193,53 @@ async function saveDuesLive() {
   showToast(`Saved school due records for ${clsRaw}!`);
 }
 
+function renderPaymentsList() {
+  const box = document.getElementById("adminPaymentsList");
+  if (!box) return;
+  if (!liveData.payments || !liveData.payments.length) {
+    box.innerHTML = "<p style='color:var(--muted); font-size:0.88rem;'>No student payment confirmations submitted yet.</p>";
+    return;
+  }
+  box.innerHTML = liveData.payments.slice().reverse().map(p => `
+    <div class="list-row">
+      <div>
+        <strong>${escapeHtml(p.studentName)}</strong> (${escapeHtml(p.className)} • Roll ${escapeHtml(p.roll)}) —
+        <span style="color:var(--success); font-weight:700;">Paid ₹${Number(p.paidAmount || 0).toLocaleString("en-IN")}</span>
+        <div style="font-size:0.84rem; color:var(--muted);">
+          Txn / UTR: <strong>${escapeHtml(p.txnRef)}</strong> • Time: ${escapeHtml(p.paidAt || "")}
+        </div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-success" style="padding:6px 12px; font-size:0.8rem;" onclick="clearStudentDueFromPayment('${escapeHtml(sanitizeKey(p.className))}', '${escapeHtml(String(p.roll || ""))}')">Clear Due & Unlock</button>
+        <button class="btn btn-danger" onclick="deletePaymentEntry('${escapeHtml(p.id)}')">Remove</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function clearStudentDueFromPayment(clsKey, rollVal) {
+  const list = Array.isArray(liveData.dues[clsKey]) ? liveData.dues[clsKey] : (liveData.dues[clsKey] ? Object.values(liveData.dues[clsKey]) : []);
+  const norm = String(rollVal || "").trim().replace(/^0+/, "").toLowerCase();
+  const updated = list.map(d => {
+    const dNorm = String((d && d.roll) || "").trim().replace(/^0+/, "").toLowerCase();
+    if (dNorm === norm) {
+      return { ...d, dueAmount: 0, remark: "Cleared via payment confirmation" };
+    }
+    return d;
+  });
+  liveData.dues[clsKey] = updated;
+  await savePath(`dues/${clsKey}`, updated);
+  loadDuesEditor();
+  showToast(`Due cleared for Roll ${rollVal}! Result is now unlocked.`);
+}
+
+async function deletePaymentEntry(id) {
+  liveData.payments = (liveData.payments || []).filter(p => p.id !== id);
+  await savePath("payments", liveData.payments);
+  renderPaymentsList();
+  showToast("Payment entry removed.");
+}
+
 function renderAdminViews() {
   const nBox = document.getElementById("adminNoticeList");
   nBox.innerHTML = liveData.notices.slice().reverse().map(n => `
@@ -1169,7 +1292,9 @@ function renderAdminViews() {
   }).join("");
 
   onClassChange();
+  populateFeeSettingsInputs();
   loadDuesEditor();
+  renderPaymentsList();
 }
 
 async function storeNewNotice(title, date, body, photoData) {
