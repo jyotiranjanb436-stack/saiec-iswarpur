@@ -366,9 +366,10 @@
         </div>
 
         <div class="form-group">
-          <label>Add Custom Subject to This Class</label>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="newCustomSubjectInput" placeholder="e.g. Moral Education" />
+          <label>Add Custom Subject & Full Marks to This Class</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="newCustomSubjectInput" placeholder="e.g. Moral Education" style="flex:1.4; min-width:160px;" />
+            <input type="number" id="newCustomSubjectMaxInput" value="50" min="1" max="500" placeholder="Full Marks" style="width:110px; flex:0 0 110px;" />
             <button class="btn btn-outline" onclick="addCustomSubjectToClass()">+ Add Subject</button>
           </div>
         </div>
@@ -660,13 +661,22 @@ const SUBJECT_FULL_MARKS_CONFIG = [
 const ALL_STANDARD_SUBJECT_NAMES = SUBJECT_FULL_MARKS_CONFIG.map(s => s.name);
 
 function getSubjectMaxMarks(subjName, clsRaw) {
+  const clsKey = sanitizeKey(clsRaw || "");
+  const clean = String(subjName || "").replace(/_/g, " ").trim();
+  const customMap = (liveData.customSubjectMarks && liveData.customSubjectMarks[clsKey]) || {};
+  if (customMap[clean] !== undefined && Number(customMap[clean]) > 0) {
+    return Number(customMap[clean]);
+  }
+  const foundCustomKey = Object.keys(customMap).find(k => k.toLowerCase() === clean.toLowerCase());
+  if (foundCustomKey && Number(customMap[foundCustomKey]) > 0) {
+    return Number(customMap[foundCustomKey]);
+  }
   const isClass8 = String(clsRaw || "").trim().toLowerCase() === "class viii";
-  const clean = String(subjName || "").replace(/_/g, " ").trim().toLowerCase();
-  const found = SUBJECT_FULL_MARKS_CONFIG.find(item => item.name.toLowerCase() === clean);
+  const found = SUBJECT_FULL_MARKS_CONFIG.find(item => item.name.toLowerCase() === clean.toLowerCase());
   if (found) {
     return isClass8 ? found.class8MaxMarks : found.maxMarks;
   }
-  return 100;
+  return 50;
 }
 
 const DEFAULT_TEACHERS = [
@@ -688,7 +698,8 @@ let liveData = {
   dues: {},
   payments: [],
   feeSettings: { ...DEFAULT_FEE_SETTINGS },
-  classSubjects: {}
+  classSubjects: {},
+  customSubjectMarks: {}
 };
 
 function showToast(msg) {
@@ -790,6 +801,7 @@ async function fetchLiveDatabase() {
         upiId2: rawFee.upiId2 !== undefined ? rawFee.upiId2 : DEFAULT_FEE_SETTINGS.upiId2
       };
       liveData.classSubjects = data.classSubjects || {};
+      liveData.customSubjectMarks = data.customSubjectMarks || {};
     } else {
       liveData.teachers = DEFAULT_TEACHERS;
     }
@@ -900,23 +912,39 @@ function selectSubjectChip(subjName) {
 
 async function addCustomSubjectToClass() {
   const input = document.getElementById("newCustomSubjectInput");
+  const maxInput = document.getElementById("newCustomSubjectMaxInput");
   const newSubj = input.value.trim();
+  const fullMarksVal = Number(maxInput ? maxInput.value : 50) || 50;
+
   if (!newSubj) {
     showToast("Please type a subject name first.");
     return;
   }
-  const clsKey = sanitizeKey(document.getElementById("adminMarksClass").value);
+  if (fullMarksVal <= 0) {
+    showToast("Please enter a valid Full Marks number.");
+    return;
+  }
+
+  const clsRaw = document.getElementById("adminMarksClass").value;
+  const clsKey = sanitizeKey(clsRaw);
   const subjects = getSubjectsForClass(clsKey);
   if (subjects.some(s => s.toLowerCase() === newSubj.toLowerCase())) {
     showToast("This subject is already in the list.");
     return;
   }
+
   subjects.push(newSubj);
   liveData.classSubjects[clsKey] = subjects;
+  if (!liveData.customSubjectMarks[clsKey]) liveData.customSubjectMarks[clsKey] = {};
+  liveData.customSubjectMarks[clsKey][newSubj] = fullMarksVal;
+
   await savePath(`classSubjects/${clsKey}`, subjects);
+  await savePath(`customSubjectMarks/${clsKey}/${sanitizeKey(newSubj)}`, fullMarksVal);
+
   input.value = "";
+  if (maxInput) maxInput.value = "50";
   onClassChange();
-  showToast(`Added "${newSubj}" to ${document.getElementById("adminMarksClass").value}!`);
+  showToast(`Added "${newSubj}" (${fullMarksVal} marks) to ${clsRaw}!`);
 }
 
 async function removeSubjectFromClass(index) {

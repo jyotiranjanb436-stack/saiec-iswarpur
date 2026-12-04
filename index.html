@@ -859,13 +859,22 @@ const SUBJECT_FULL_MARKS_CONFIG = [
 ];
 
 function getSubjectMaxMarks(subjName, clsRaw) {
+  const clsKey = sanitizeKey(clsRaw || "");
+  const clean = String(subjName || "").replace(/_/g, " ").trim();
+  const customMap = (liveData.customSubjectMarks && liveData.customSubjectMarks[clsKey]) || {};
+  if (customMap[clean] !== undefined && Number(customMap[clean]) > 0) {
+    return Number(customMap[clean]);
+  }
+  const foundCustomKey = Object.keys(customMap).find(k => k.toLowerCase() === clean.toLowerCase());
+  if (foundCustomKey && Number(customMap[foundCustomKey]) > 0) {
+    return Number(customMap[foundCustomKey]);
+  }
   const isClass8 = String(clsRaw || "").trim().toLowerCase() === "class viii";
-  const clean = String(subjName || "").replace(/_/g, " ").trim().toLowerCase();
-  const found = SUBJECT_FULL_MARKS_CONFIG.find(item => item.name.toLowerCase() === clean);
+  const found = SUBJECT_FULL_MARKS_CONFIG.find(item => item.name.toLowerCase() === clean.toLowerCase());
   if (found) {
     return isClass8 ? found.class8MaxMarks : found.maxMarks;
   }
-  return 100;
+  return 50;
 }
 
 const DEFAULT_TEACHERS = [
@@ -896,7 +905,8 @@ let liveData = {
   marks: {},
   dues: {},
   payments: [],
-  feeSettings: { ...DEFAULT_FEE_SETTINGS }
+  feeSettings: { ...DEFAULT_FEE_SETTINGS },
+  customSubjectMarks: {}
 };
 
 function openStudentPage(pageName) {
@@ -959,6 +969,7 @@ async function fetchLiveDatabase() {
       liveData.marks = data.marks || {};
       liveData.dues = data.dues || {};
       liveData.payments = Array.isArray(data.payments) ? data.payments.filter(Boolean) : (data.payments ? Object.values(data.payments) : []);
+      liveData.customSubjectMarks = data.customSubjectMarks || {};
       const rawFee = data.feeSettings || {};
       liveData.feeSettings = {
         ...DEFAULT_FEE_SETTINGS,
