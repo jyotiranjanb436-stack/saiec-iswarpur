@@ -426,7 +426,11 @@
     </div>
 
     <div class="card hidden" id="sec-dues">
-      <h3>2. Student School Dues Control & Online UPI Payment Settings</h3>
+      <h3>2. Student School Dues Control & Payment Site Redirect (e.g. Cashfree)</h3>
+      <div class="form-group" style="max-width:520px;">
+        <label>External Payment Site / Cashfree Checkout URL</label>
+        <input type="url" id="feeGatewayUrlInput" placeholder="e.g. https://your-payment-site.example.com/pay" />
+      </div>
       <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
         Set the school <strong>UPI ID</strong> and <strong>Payee Name</strong> so students with pending dues can pay directly via UPI app and submit their transaction ID. Once verified, set their Pending Due to <strong>0</strong> to unlock their result.
       </p>
@@ -639,7 +643,8 @@ const DEFAULT_FEE_SETTINGS = {
   upiId: "Sagarikaparida66@okaxis",
   upiId2: "8457905801-5@ybl",
   payeeName: "Sri Aurobindo Integral Education Centre",
-  note: "Pay pending school due via any of the school UPI IDs and submit payment confirmation to unlock your Half Yearly Exam 2026 result."
+  gatewayUrl: "",
+  note: "Complete payment on the payment site to show result automatically."
 };
 
 const SUBJECT_FULL_MARKS_CONFIG = [
@@ -814,6 +819,8 @@ async function savePath(path, payload) {
 
 function populateFeeSettingsInputs() {
   const fs = liveData.feeSettings || DEFAULT_FEE_SETTINGS;
+  const gwInp = document.getElementById("feeGatewayUrlInput");
+  if (gwInp) gwInp.value = fs.gatewayUrl || "";
   document.getElementById("feeUpiIdInput").value = fs.upiId || "";
   document.getElementById("feeUpiId2Input").value = fs.upiId2 || "";
   document.getElementById("feePayeeNameInput").value = fs.payeeName || "";
@@ -821,22 +828,19 @@ function populateFeeSettingsInputs() {
 }
 
 async function saveFeeSettingsLive() {
+  const gwInp = document.getElementById("feeGatewayUrlInput");
+  const gatewayUrl = gwInp ? gwInp.value.trim() : ((liveData.feeSettings && liveData.feeSettings.gatewayUrl) || "");
   const upiId = document.getElementById("feeUpiIdInput").value.trim();
   const upiId2 = document.getElementById("feeUpiId2Input").value.trim();
   const payeeName = document.getElementById("feePayeeNameInput").value.trim() || DEFAULT_FEE_SETTINGS.payeeName;
   const note = document.getElementById("feeNoteInput").value.trim() || DEFAULT_FEE_SETTINGS.note;
 
-  if (!upiId && !upiId2) {
-    showToast("Please enter at least one valid School UPI ID.");
-    return;
-  }
-
-  const primaryUpi = upiId || upiId2;
+  const primaryUpi = upiId || upiId2 || DEFAULT_FEE_SETTINGS.upiId;
   const secondaryUpi = upiId ? upiId2 : "";
-  const nextSettings = { upiId: primaryUpi, upiId2: secondaryUpi, payeeName, note };
+  const nextSettings = { upiId: primaryUpi, upiId2: secondaryUpi, gatewayUrl, payeeName, note };
   liveData.feeSettings = nextSettings;
   await savePath("feeSettings", nextSettings);
-  showToast("Both School UPI IDs saved live!");
+  showToast("Payment site & UPI settings saved live!");
 }
 
 function getSubjectsForClass(clsKey) {

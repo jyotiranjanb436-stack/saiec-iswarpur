@@ -445,14 +445,32 @@
     background: #f8fafc;
     border: 1px dashed var(--primary);
     border-radius: 10px;
-    padding: 10px 12px;
+    padding: 12px 14px;
     margin: 10px 0;
     font-size: 0.88rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
+  }
+  .status-banner-success {
+    background: #ecfdf5;
+    border: 1.5px solid #059669;
+    color: #065f46;
+    padding: 14px;
+    border-radius: 10px;
+    margin-top: 12px;
+    font-size: 0.9rem;
+  }
+  .status-banner-fail {
+    background: #fef2f2;
+    border: 1.5px solid #dc2626;
+    color: #991b1b;
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-top: 12px;
+    font-size: 0.88rem;
   }
   .status-banner-pending {
     background: #fffbeb;
@@ -798,7 +816,8 @@ const DEFAULT_FEE_SETTINGS = {
   upiId: "Sagarikaparida66@okaxis",
   upiId2: "8457905801-5@ybl",
   payeeName: "Sri Aurobindo Integral Education Centre",
-  note: "Pay pending school due via any of the school UPI IDs and submit payment confirmation to unlock your Half Yearly Exam 2026 result."
+  gatewayUrl: "",
+  note: "Pay the pending due amount on the payment site. If payment succeeds, your result opens automatically; if not, your result stays locked."
 };
 
 const SUBJECT_FULL_MARKS_CONFIG = [
@@ -922,7 +941,8 @@ async function fetchLiveDatabase() {
         ...DEFAULT_FEE_SETTINGS,
         ...rawFee,
         upiId: rawFee.upiId || DEFAULT_FEE_SETTINGS.upiId,
-        upiId2: rawFee.upiId2 !== undefined ? rawFee.upiId2 : DEFAULT_FEE_SETTINGS.upiId2
+        upiId2: rawFee.upiId2 !== undefined ? rawFee.upiId2 : DEFAULT_FEE_SETTINGS.upiId2,
+        gatewayUrl: rawFee.gatewayUrl !== undefined ? rawFee.gatewayUrl : DEFAULT_FEE_SETTINGS.gatewayUrl
       };
     }
     renderAll();
@@ -1025,115 +1045,47 @@ function findStudentDueRecord(clsKey, rollNorm) {
   return list.find(d => normalizeRoll(d.roll) === rollNorm) || null;
 }
 
-function buildUpiPaymentLink(upiId, payeeName, amount, noteText) {
-  const cleanUpi = encodeURIComponent(String(upiId || "").trim());
-  const cleanName = encodeURIComponent(String(payeeName || "SAIEC Iswarpur").trim());
-  const cleanAmt = encodeURIComponent(String(amount || 0));
-  const cleanNote = encodeURIComponent(String(noteText || "School Due").trim());
-  return `upi://pay?pa=${cleanUpi}&pn=${cleanName}&am=${cleanAmt}&cu=INR&tn=${cleanNote}`;
+function buildGatewayRedirectUrl(gatewayUrl, amount, clsRaw, rollDisplay, studentName) {
+  const cleanUrl = String(gatewayUrl || "").trim();
+  const returnUrl = encodeURIComponent(
+    `${window.location.origin}${window.location.pathname}?cls=${encodeURIComponent(clsRaw)}&roll=${encodeURIComponent(rollDisplay)}&pay_status=success`
+  );
+  const sep = cleanUrl.includes("?") ? "&" : "?";
+  return `${cleanUrl}${sep}amount=${encodeURIComponent(amount)}&class=${encodeURIComponent(clsRaw)}&roll=${encodeURIComponent(rollDisplay)}&name=${encodeURIComponent(studentName || "Student")}&return_url=${returnUrl}`;
 }
 
-function copyTextValue(val, label) {
-  if (!val) return;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(val).then(() => showToast(`${label} copied: ${val}`)).catch(() => showToast(`${label}: ${val}`));
-  } else {
-    showToast(`${label}: ${val}`);
-  }
-}
-
-function openUpiQrModal(upiId, payeeName, amount, noteText) {
-  const upiUri = buildUpiPaymentLink(upiId, payeeName, amount, noteText);
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUri)}`;
-  document.getElementById("qrModalTitle").textContent = payeeName || "School UPI Payment";
-  document.getElementById("qrModalAmtText").textContent = `₹${Number(amount || 0).toLocaleString("en-IN")}`;
-  document.getElementById("qrModalUpiText").textContent = `UPI ID: ${upiId}`;
-  document.getElementById("qrModalImg").src = qrUrl;
-  document.getElementById("upiQrModal").classList.remove("hidden");
-}
-
-function closeUpiQrModal() {
-  document.getElementById("upiQrModal").classList.add("hidden");
-}
-
-function findStudentPayments(clsRaw, rollNorm) {
-  const targetCls = sanitizeKey(clsRaw);
-  return (liveData.payments || []).filter(p => {
-    if (!p) return false;
-    return sanitizeKey(p.className || "") === targetCls && normalizeRoll(p.roll) === rollNorm;
-  });
-}
-
-function renderPaymentStatusHtml(paymentsForStudent) {
-  if (!paymentsForStudent || !paymentsForStudent.length) {
-    return `<div id="paymentSubmitStatus"></div>`;
-  }
-  const latest = paymentsForStudent[paymentsForStudent.length - 1];
-  return `
-    <div id="paymentSubmitStatus" class="status-banner-success">
-      <strong>PAYMENT SUCCESS</strong><br>
-      Paid Amount: <strong>₹${Number(latest.paidAmount || 0).toLocaleString("en-IN")}</strong> &nbsp;|&nbsp;
-      UTR / Ref: <strong>${escapeHtml(latest.txnRef || "")}</strong><br>
-      <span style="font-size:0.84rem;">Recorded at ${escapeHtml(latest.paidAt || "")}. Click <strong>View Marksheet</strong> to see your result.</span>
-    </div>
-  `;
-}
-
-async function submitDuePaymentRecord(clsRaw, rollDisplay, studentName, dueAmount) {
-  const payAmtInput = document.getElementById("payAmountInput");
-  const txnInput = document.getElementById("payTxnRefInput");
-  const payAmount = Number(payAmtInput ? payAmtInput.value : dueAmount) || 0;
-  const txnRef = txnInput ? txnInput.value.trim() : "";
-
-  if (payAmount <= 0) {
-    showToast("Please enter a valid payment amount.");
-    return;
-  }
-  if (!txnRef) {
-    showToast("Please enter UPI Transaction ID / UTR / Payment Reference.");
-    return;
-  }
-
+async function applyVerifiedPaymentSuccess(clsRaw, rollDisplay, studentName, amountPaid, gatewayTxnId) {
+  const clsKey = sanitizeKey(clsRaw);
+  const norm = normalizeRoll(rollDisplay);
   const paidAtStr = new Date().toLocaleString("en-IN");
+
   const paymentEntry = {
     id: "pay_" + Date.now(),
     className: clsRaw,
     roll: rollDisplay,
     studentName: studentName || "Student",
-    pendingDueAtTime: dueAmount,
-    paidAmount: payAmount,
-    txnRef: txnRef,
+    paidAmount: Number(amountPaid || 0),
+    txnId: gatewayTxnId || ("GATEWAY_" + Date.now()),
     paidAt: paidAtStr,
     status: "Success"
   };
 
   const nextPayments = [...(liveData.payments || []), paymentEntry];
-  const payRes = await fetch(`${DB_URL}/payments.json`, {
+  liveData.payments = nextPayments;
+  await fetch(`${DB_URL}/payments.json`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(nextPayments)
-  });
+  }).catch(() => {});
 
-  if (!payRes.ok) {
-    showToast("Could not save payment status. Please try again.");
-    return;
-  }
-
-  liveData.payments = nextPayments;
-
-  const clsKey = sanitizeKey(clsRaw);
-  const norm = normalizeRoll(rollDisplay);
   const rawList = liveData.dues[clsKey];
   const dueList = Array.isArray(rawList) ? rawList.filter(Boolean) : (rawList ? Object.values(rawList) : []);
-  const remainingDue = Math.max(0, Number(dueAmount || 0) - payAmount);
   const updatedDueList = dueList.map(d => {
     if (normalizeRoll(d.roll) === norm) {
       return {
         ...d,
-        dueAmount: remainingDue,
-        remark: remainingDue === 0
-          ? `Payment Success (UTR: ${txnRef})`
-          : `Partial Paid ₹${payAmount} (UTR: ${txnRef}), Due ₹${remainingDue}`
+        dueAmount: 0,
+        remark: `Paid ₹${Number(amountPaid || 0)} — Payment Success`
       };
     }
     return d;
@@ -1145,22 +1097,109 @@ async function submitDuePaymentRecord(clsRaw, rollDisplay, studentName, dueAmoun
     body: JSON.stringify(updatedDueList)
   }).catch(() => {});
 
-  const statusBox = document.getElementById("paymentSubmitStatus");
-  const successCardHtml = `
-    <div id="paymentSubmitStatus" class="status-banner-success">
-      <div style="font-size:1rem; font-weight:800; margin-bottom:4px;">PAYMENT SUCCESS</div>
-      <div><strong>Student:</strong> ${escapeHtml(studentName || "Student")} (${escapeHtml(clsRaw)} • Roll ${escapeHtml(rollDisplay)})</div>
-      <div><strong>Paid Amount:</strong> ₹${payAmount.toLocaleString("en-IN")} &nbsp;|&nbsp; <strong>UTR / Ref:</strong> ${escapeHtml(txnRef)}</div>
-      <div><strong>Date & Time:</strong> ${escapeHtml(paidAtStr)}</div>
-      <div style="margin-top:10px;">
-        <button type="button" class="btn btn-success" onclick="searchStudentResult()">Open Half Yearly Exam 2026 Marksheet Now →</button>
-      </div>
-    </div>
-  `;
-  if (statusBox) {
-    statusBox.outerHTML = successCardHtml;
+  showToast("Payment Success! Showing your result now.");
+}
+
+function redirectToPaymentGateway(clsRaw, rollDisplay, studentName, dueAmount) {
+  const gatewayUrl = (liveData.feeSettings && liveData.feeSettings.gatewayUrl) || "";
+  if (!gatewayUrl) {
+    showToast("Payment site URL is not set yet in Admin Panel.");
+    return;
   }
-  showToast("Payment Success! Your due is updated.");
+  const clsKey = sanitizeKey(clsRaw);
+  const norm = normalizeRoll(rollDisplay);
+  sessionStorage.setItem(
+    `saiec_pending_pay_${clsKey}_${norm}`,
+    JSON.stringify({ clsRaw, rollDisplay, studentName, dueAmount, startedAt: Date.now() })
+  );
+  window.location.href = buildGatewayRedirectUrl(gatewayUrl, dueAmount, clsRaw, rollDisplay, studentName);
+}
+
+window.addEventListener("message", async function(event) {
+  const data = event && event.data;
+  if (!data || typeof data !== "object") return;
+  if (data.type === "SAIEC_PAYMENT_RESULT") {
+    const clsRaw = data.cls || document.getElementById("resClassSelect").value;
+    const rollVal = data.roll || document.getElementById("resRollInput").value.trim();
+    const status = String(data.status || "").toLowerCase();
+    const out = document.getElementById("marksheetOutput");
+
+    if (status === "success" || status === "paid") {
+      const clsKey = sanitizeKey(clsRaw);
+      const dueRec = findStudentDueRecord(clsKey, normalizeRoll(rollVal));
+      const amt = Number(data.amount || (dueRec && dueRec.dueAmount) || 0);
+      await applyVerifiedPaymentSuccess(clsRaw, rollVal, (dueRec && dueRec.name) || data.name || "Student", amt, data.txnId || "");
+      openStudentPage("results");
+      document.getElementById("resClassSelect").value = clsRaw;
+      document.getElementById("resRollInput").value = rollVal;
+      populateSubjectDropdown();
+      searchStudentResult();
+    } else {
+      openStudentPage("results");
+      document.getElementById("resClassSelect").value = clsRaw;
+      document.getElementById("resRollInput").value = rollVal;
+      populateSubjectDropdown();
+      searchStudentResult();
+      if (out) {
+        out.innerHTML += `
+          <div class="status-banner-fail">
+            <strong>Payment Not Successful (${escapeHtml(status || "FAILED")})</strong> — Your result is not shown because payment did not succeed.
+          </div>
+        `;
+      }
+    }
+  }
+});
+
+async function handleReturnFromPaymentGateway() {
+  const params = new URLSearchParams(window.location.search);
+  const payStatus = (params.get("pay_status") || params.get("status") || params.get("payment_status") || "").toLowerCase();
+  const clsParam = params.get("cls") || params.get("class") || "";
+  const rollParam = params.get("roll") || "";
+  const txnParam = params.get("txn_id") || params.get("order_id") || params.get("cf_order_id") || params.get("reference_id") || "";
+  const amtParam = params.get("amount") || "";
+
+  if (!payStatus && !rollParam && !clsParam) return;
+
+  await fetchLiveDatabase().then(() => handleReturnFromPaymentGateway());
+  openStudentPage("results");
+
+  if (clsParam) {
+    const sel = document.getElementById("resClassSelect");
+    const matchedOpt = Array.from(sel.options).find(o => o.value.toLowerCase() === clsParam.toLowerCase() || sanitizeKey(o.value) === sanitizeKey(clsParam));
+    if (matchedOpt) sel.value = matchedOpt.value;
+    populateSubjectDropdown();
+  }
+  if (rollParam) {
+    document.getElementById("resRollInput").value = rollParam;
+  }
+
+  const activeClsRaw = document.getElementById("resClassSelect").value;
+  const activeClsKey = sanitizeKey(activeClsRaw);
+  const activeRollNorm = normalizeRoll(document.getElementById("resRollInput").value);
+  const dueRec = findStudentDueRecord(activeClsKey, activeRollNorm);
+  const pendingAmt = Number(amtParam || (dueRec && dueRec.dueAmount) || 0);
+
+  if (payStatus === "success" || payStatus === "paid") {
+    await applyVerifiedPaymentSuccess(
+      activeClsRaw,
+      rollParam || (dueRec && dueRec.roll) || "",
+      (dueRec && dueRec.name) || "Student",
+      pendingAmt,
+      txnParam
+    );
+    searchStudentResult();
+  } else if (payStatus) {
+    searchStudentResult();
+    const out = document.getElementById("marksheetOutput");
+    if (out) {
+      out.innerHTML += `
+        <div class="status-banner-fail">
+          <strong>Payment Not Successful (${escapeHtml(payStatus.toUpperCase())})</strong> — Result cannot be displayed until payment succeeds.
+        </div>
+      `;
+    }
+  }
 }
 
 function searchStudentResult() {
@@ -1178,38 +1217,23 @@ function searchStudentResult() {
 
   const dueRec = findStudentDueRecord(cls, rollInput);
   const dueAmount = dueRec ? Number(dueRec.dueAmount || 0) : 0;
-  const studentPayments = findStudentPayments(clsRaw, rollInput);
-  const hasVerifiedPayment = studentPayments.some(p => p.status === "Success" || p.status === "Verified");
 
-  if (dueAmount > 0 && !hasVerifiedPayment) {
+  if (dueAmount > 0) {
     const studentDueName = dueRec && dueRec.name ? dueRec.name : "Student";
     const dueRemark = dueRec && dueRec.remark ? dueRec.remark : "School fee / due is pending.";
     const displayDueRoll = (dueRec && dueRec.roll) ? dueRec.roll : rollRawInput;
-    const upiId1 = (liveData.feeSettings && liveData.feeSettings.upiId) || DEFAULT_FEE_SETTINGS.upiId;
-    const upiId2 = (liveData.feeSettings && liveData.feeSettings.upiId2) || "";
-    const payeeName = (liveData.feeSettings && liveData.feeSettings.payeeName) || DEFAULT_FEE_SETTINGS.payeeName;
+    const gatewayUrl = (liveData.feeSettings && liveData.feeSettings.gatewayUrl) || "";
     const feeNote = (liveData.feeSettings && liveData.feeSettings.note) || DEFAULT_FEE_SETTINGS.note;
-    const noteText = `${EXAM_NAME} Due - ${clsRaw} Roll ${displayDueRoll} (${studentDueName})`;
-    const upiHref1 = buildUpiPaymentLink(upiId1, payeeName, dueAmount, noteText);
-    const upiHref2 = upiId2 ? buildUpiPaymentLink(upiId2, payeeName, dueAmount, noteText) : "";
 
     const safeNameAttr = escapeHtml(studentDueName);
     const safeRollAttr = escapeHtml(displayDueRoll);
     const safeClsAttr = escapeHtml(clsRaw);
 
-    const upi2Html = upiId2 ? `
-          <div class="upi-box">
-            <div>
-              <div style="font-size:0.78rem; color:var(--muted);">School UPI ID 2</div>
-              <strong style="color:var(--primary-dark);">${escapeHtml(upiId2)}</strong>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-white" style="border:1.5px solid var(--border); padding:7px 12px; font-size:0.82rem;" onclick="copyTextValue('${escapeHtml(upiId2)}', 'UPI ID 2')">Copy</button>
-              <button type="button" class="btn btn-primary" style="padding:7px 12px; font-size:0.82rem;" onclick="openUpiQrModal('${escapeHtml(upiId2)}', '${escapeHtml(payeeName)}', ${dueAmount}, '${escapeHtml(noteText)}')">Show QR</button>
-              <a href="${escapeHtml(upiHref2)}" class="btn btn-success" style="padding:8px 14px; font-size:0.84rem;">Pay ₹${dueAmount.toLocaleString("en-IN")} ↗</a>
-            </div>
-          </div>
-    ` : "";
+    const payActionHtml = gatewayUrl
+      ? `<button type="button" class="btn btn-success" onclick="redirectToPaymentGateway('${safeClsAttr}', '${safeRollAttr}', '${safeNameAttr}', ${dueAmount})">Pay ₹${dueAmount.toLocaleString("en-IN")} on Payment Site ↗</button>`
+      : `<div style="background:#fffbeb; border:1px solid #fcd34d; color:#92400e; padding:10px 12px; border-radius:10px; font-size:0.86rem;">
+           Add your external payment site / Cashfree URL in Admin Panel → <strong>2. School Dues & Payment Site</strong> to redirect students automatically.
+         </div>`;
 
     out.innerHTML = `
       <div class="due-alert-box">
@@ -1228,42 +1252,11 @@ function searchStudentResult() {
         </p>
 
         <div class="pay-panel-box">
-          <strong style="color:var(--primary); font-size:0.98rem;">Pay Pending School Due Online</strong>
-          <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">
-            Tip: If a UPI app says <em>"Decline due to security reasons"</em>, tap <strong>Show QR</strong> or <strong>Copy</strong> to pay via GPay / PhonePe / Paytm.
-          </div>
-          <div class="upi-box">
-            <div>
-              <div style="font-size:0.78rem; color:var(--muted);">School UPI ID 1</div>
-              <strong style="color:var(--primary-dark);">${escapeHtml(upiId1)}</strong>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-white" style="border:1.5px solid var(--border); padding:7px 12px; font-size:0.82rem;" onclick="copyTextValue('${escapeHtml(upiId1)}', 'UPI ID 1')">Copy</button>
-              <button type="button" class="btn btn-primary" style="padding:7px 12px; font-size:0.82rem;" onclick="openUpiQrModal('${escapeHtml(upiId1)}', '${escapeHtml(payeeName)}', ${dueAmount}, '${escapeHtml(noteText)}')">Show QR</button>
-              <a href="${escapeHtml(upiHref1)}" class="btn btn-success" style="padding:8px 14px; font-size:0.84rem;">Pay ₹${dueAmount.toLocaleString("en-IN")} ↗</a>
-            </div>
-          </div>
-          ${upi2Html}
-
-          <div class="grid-2" style="margin-top:10px;">
-            <div class="form-group" style="margin-bottom:8px;">
-              <label>Paid Amount (₹)</label>
-              <input type="number" id="payAmountInput" min="1" value="${dueAmount}" />
-            </div>
-            <div class="form-group" style="margin-bottom:8px;">
-              <label>UPI Transaction ID / UTR No.</label>
-              <input type="text" id="payTxnRefInput" placeholder="e.g. 634819204512" />
-            </div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <button type="button" class="btn btn-primary" onclick="submitDuePaymentRecord('${safeClsAttr}', '${safeRollAttr}', '${safeNameAttr}', ${dueAmount})">
-              Submit Payment Confirmation
-            </button>
-            <button type="button" class="btn btn-white" style="border:1.5px solid var(--border);" onclick="fetchLiveDatabase().then(()=>searchStudentResult())">
-              Check Payment Status
-            </button>
-          </div>
-          ${renderPaymentStatusHtml(studentPayments)}
+          <strong style="color:var(--primary); font-size:0.98rem;">Pay Due Amount: ₹${dueAmount.toLocaleString("en-IN")}</strong>
+          <p style="font-size:0.85rem; color:var(--muted); margin:6px 0 12px 0;">
+            Click below to go to the payment site. If payment succeeds, your result will appear immediately. If payment is not successful, your result will not be shown.
+          </p>
+          ${payActionHtml}
         </div>
       </div>
     `;
@@ -1314,6 +1307,11 @@ function searchStudentResult() {
         <p style="font-size:0.86rem; color:var(--muted);">Iswarpur, Balasore, Odisha • Progress Report Card</p>
         <div class="exam-banner-pill">${escapeHtml(EXAM_NAME.toUpperCase())}</div>
       </div>
+      ${(liveData.payments || []).some(p => p && sanitizeKey(p.className || "") === cls && normalizeRoll(p.roll) === rollInput && p.status === "Success") ? `
+        <div class="status-banner-success" style="margin-bottom:14px;">
+          <strong>Payment Status: SUCCESS</strong> — School due paid and marksheet unlocked.
+        </div>
+      ` : ""}
       ${hasVerifiedPayment ? `
         <div class="status-banner-success" style="margin-bottom:14px;">
           <strong>School Due Payment Status: SUCCESS</strong> — Due cleared and result unlocked.
