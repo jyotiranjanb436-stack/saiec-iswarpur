@@ -1186,7 +1186,10 @@ async function submitDuePaymentRecord(clsRaw, rollDisplay, studentName, dueAmoun
   }
 
   liveData.payments = nextPayments;
-  if (txnInput) txnInput.value = "";
+  const statusBox = document.getElementById("paymentSubmitStatus");
+  if (statusBox) {
+    statusBox.outerHTML = renderPaymentStatusHtml([paymentEntry]);
+  }
   showToast("Payment submitted! Status: Pending Verification.");
 }
 
@@ -1233,7 +1236,6 @@ function searchStudentResult() {
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-white" style="border:1.5px solid var(--border); padding:7px 12px; font-size:0.82rem;" onclick="copyTextValue('${escapeHtml(upiId2)}', 'UPI ID 2')">Copy</button>
               <button type="button" class="btn btn-primary" style="padding:7px 12px; font-size:0.82rem;" onclick="openUpiQrModal('${escapeHtml(upiId2)}', '${escapeHtml(payeeName)}', ${dueAmount}, '${escapeHtml(noteText)}')">Show QR</button>
-              <button type="button" class="btn btn-primary" style="padding:7px 12px; font-size:0.82rem;" onclick="openUpiQrModal('${escapeHtml(upiId)}', '${escapeHtml(payeeName)}', ${dueAmount}, '${escapeHtml(`${EXAM_NAME} Due - ${clsRaw} Roll ${displayDueRoll} (${studentDueName})`)}')">Show QR</button>
               <a href="${escapeHtml(upiHref2)}" class="btn btn-success" style="padding:8px 14px; font-size:0.84rem;">Pay ₹${dueAmount.toLocaleString("en-IN")} ↗</a>
             </div>
           </div>
