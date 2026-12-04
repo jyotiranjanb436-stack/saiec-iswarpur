@@ -1200,37 +1200,55 @@ function renderPaymentsList() {
     box.innerHTML = "<p style='color:var(--muted); font-size:0.88rem;'>No student payment confirmations submitted yet.</p>";
     return;
   }
-  box.innerHTML = liveData.payments.slice().reverse().map(p => `
-    <div class="list-row">
-      <div>
-        <strong>${escapeHtml(p.studentName)}</strong> (${escapeHtml(p.className)} • Roll ${escapeHtml(p.roll)}) —
-        <span style="color:var(--success); font-weight:700;">Paid ₹${Number(p.paidAmount || 0).toLocaleString("en-IN")}</span>
-        <div style="font-size:0.84rem; color:var(--muted);">
-          Txn / UTR: <strong>${escapeHtml(p.txnRef)}</strong> • Time: ${escapeHtml(p.paidAt || "")}
+  box.innerHTML = liveData.payments.slice().reverse().map(p => {
+    const isSuccess = p.status === "Success" || p.status === "Verified";
+    const statusBadge = isSuccess
+      ? `<span style="background:#dcfce7; color:#065f46; padding:2px 8px; border-radius:999px; font-size:0.76rem; font-weight:800;">Status: Success</span>`
+      : `<span style="background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:999px; font-size:0.76rem; font-weight:800;">Status: ${escapeHtml(p.status || "Pending Verification")}</span>`;
+    return `
+      <div class="list-row">
+        <div>
+          <strong>${escapeHtml(p.studentName)}</strong> (${escapeHtml(p.className)} • Roll ${escapeHtml(p.roll)}) —
+          <span style="color:var(--success); font-weight:700;">Paid ₹${Number(p.paidAmount || 0).toLocaleString("en-IN")}</span> &nbsp; ${statusBadge}
+          <div style="font-size:0.84rem; color:var(--muted);">
+            Txn / UTR: <strong>${escapeHtml(p.txnRef)}</strong> • Time: ${escapeHtml(p.paidAt || "")}
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-success" style="padding:6px 12px; font-size:0.8rem;" onclick="markPaymentSuccessAndUnlock('${escapeHtml(p.id)}', '${escapeHtml(sanitizeKey(p.className))}', '${escapeHtml(String(p.roll || ""))}')">Mark Success & Unlock</button>
+          <button class="btn btn-danger" onclick="deletePaymentEntry('${escapeHtml(p.id)}')">Remove</button>
         </div>
       </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn btn-success" style="padding:6px 12px; font-size:0.8rem;" onclick="clearStudentDueFromPayment('${escapeHtml(sanitizeKey(p.className))}', '${escapeHtml(String(p.roll || ""))}')">Clear Due & Unlock</button>
-        <button class="btn btn-danger" onclick="deletePaymentEntry('${escapeHtml(p.id)}')">Remove</button>
-      </div>
-    </div>
-  `).join("");
+    `;
+  }).join("");
 }
 
-async function clearStudentDueFromPayment(clsKey, rollVal) {
-  const list = Array.isArray(liveData.dues[clsKey]) ? liveData.dues[clsKey] : (liveData.dues[clsKey] ? Object.values(liveData.dues[clsKey]) : []);
+async function markPaymentSuccessAndUnlock(paymentId, clsKey, rollVal) {
   const norm = String(rollVal || "").trim().replace(/^0+/, "").toLowerCase();
+  liveData.payments = (liveData.payments || []).map(p => {
+    if (!p) return p;
+    const pNorm = String(p.roll || "").trim().replace(/^0+/, "").toLowerCase();
+    if (p.id === paymentId || (sanitizeKey(p.className || "") === clsKey && pNorm === norm)) {
+      return { ...p, status: "Success", verifiedAt: new Date().toLocaleString("en-IN") };
+    }
+    return p;
+  });
+  await savePath("payments", liveData.payments);
+
+  const list = Array.isArray(liveData.dues[clsKey]) ? liveData.dues[clsKey] : (liveData.dues[clsKey] ? Object.values(liveData.dues[clsKey]) : []);
   const updated = list.map(d => {
     const dNorm = String((d && d.roll) || "").trim().replace(/^0+/, "").toLowerCase();
     if (dNorm === norm) {
-      return { ...d, dueAmount: 0, remark: "Cleared via payment confirmation" };
+      return { ...d, dueAmount: 0, remark: "Payment Success — Due Cleared" };
     }
     return d;
   });
   liveData.dues[clsKey] = updated;
   await savePath(`dues/${clsKey}`, updated);
+
   loadDuesEditor();
-  showToast(`Due cleared for Roll ${rollVal}! Result is now unlocked.`);
+  renderPaymentsList();
+  showToast(`Payment marked Success & due cleared for Roll ${rollVal}!`);
 }
 
 async function deletePaymentEntry(id) {
