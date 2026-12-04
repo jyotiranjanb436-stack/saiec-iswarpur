@@ -694,6 +694,7 @@ let liveData = {
   teachers: [],
   notices: [],
   photos: [],
+  students: {},
   marks: {},
   dues: {},
   payments: [],
@@ -790,6 +791,7 @@ async function fetchLiveDatabase() {
       liveData.teachers = Array.isArray(data.teachers) ? data.teachers.filter(Boolean) : (data.teachers ? Object.values(data.teachers) : DEFAULT_TEACHERS);
       liveData.notices = Array.isArray(data.notices) ? data.notices.filter(Boolean) : (data.notices ? Object.values(data.notices) : []);
       liveData.photos = Array.isArray(data.photos) ? data.photos.filter(Boolean) : (data.photos ? Object.values(data.photos) : []);
+      liveData.students = data.students || {};
       liveData.marks = data.marks || {};
       liveData.dues = data.dues || {};
       liveData.payments = Array.isArray(data.payments) ? data.payments.filter(Boolean) : (data.payments ? Object.values(data.payments) : []);
@@ -1000,20 +1002,30 @@ function loadAllSubjectsMatrix() {
   `;
 
   const studentMap = new Map();
+  const rosterList = getRosterForClass(clsKey);
+  const normFn = r => String(r || "").trim().replace(/^0+/, "").toLowerCase();
+
+  rosterList.forEach(st => {
+    const mapKey = normFn(st.roll) || st.name.toLowerCase();
+    studentMap.set(mapKey, { roll: st.roll || "", name: st.name || "", scores: {} });
+  });
+
   const classMarks = liveData.marks[clsKey] || {};
 
   subjects.forEach(subj => {
     const sKey = sanitizeKey(subj);
     const list = Array.isArray(classMarks[sKey]) ? classMarks[sKey] : [];
     list.forEach(rec => {
-      const rNorm = String(rec.roll || "").trim();
-      if (!rNorm && !rec.name) return;
-      const mapKey = rNorm || rec.name;
+      const rTrim = String(rec.roll || "").trim();
+      const nTrim = String(rec.name || "").trim();
+      if (!rTrim && !nTrim) return;
+      const mapKey = normFn(rTrim) || nTrim.toLowerCase();
       if (!studentMap.has(mapKey)) {
-        studentMap.set(mapKey, { roll: rNorm, name: rec.name || "", scores: {} });
+        studentMap.set(mapKey, { roll: rTrim, name: nTrim, scores: {} });
       }
       const entry = studentMap.get(mapKey);
-      if (!entry.name && rec.name) entry.name = rec.name;
+      if (rTrim) entry.roll = rTrim;
+      if (nTrim) entry.name = nTrim;
       const val = rec.marks !== undefined ? rec.marks : (rec.total !== undefined ? rec.total : "");
       entry.scores[sKey] = val;
     });
@@ -1027,6 +1039,70 @@ function loadAllSubjectsMatrix() {
       .sort((a, b) => (parseInt(a.roll, 10) || 999) - (parseInt(b.roll, 10) || 999))
       .forEach(st => addAllSubjectStudentRow(st.roll, st.name, st.scores));
   }
+}
+
+function getRosterForClass(clsKey) {
+  const map = new Map();
+  const normFn = r => String(r || "").trim().replace(/^0+/, "").toLowerCase();
+
+  const addEntry = (roll, name) => {
+    const rTrim = String(roll || "").trim();
+    const nTrim = String(name || "").trim();
+    if (!rTrim && !nTrim) return;
+    const key = normFn(rTrim) || nTrim.toLowerCase();
+    if (!map.has(key)) {
+      map.set(key, { roll: rTrim, name: nTrim });
+    } else {
+      const existing = map.get(key);
+      if (!existing.roll && rTrim) existing.roll = rTrim;
+      if (!existing.name && nTrim) existing.name = nTrim;
+    }
+  };
+
+  const rawRoster = liveData.students && liveData.students[clsKey];
+  const rosterArr = Array.isArray(rawRoster) ? rawRoster.filter(Boolean) : (rawRoster ? Object.values(rawRoster) : []);
+  rosterArr.forEach(st => addEntry(st.roll, st.name));
+
+  const rawDues = liveData.dues && liveData.dues[clsKey];
+  const dueArr = Array.isArray(rawDues) ? rawDues.filter(Boolean) : (rawDues ? Object.values(rawDues) : []);
+  dueArr.forEach(d => addEntry(d.roll, d.name));
+
+  const classMarks = (liveData.marks && liveData.marks[clsKey]) || {};
+  Object.values(classMarks).forEach(list => {
+    if (!Array.isArray(list)) return;
+    list.forEach(rec => addEntry(rec.roll, rec.name));
+  });
+
+  return Array.from(map.values()).sort((a, b) => (parseInt(a.roll, 10) || 999) - (parseInt(b.roll, 10) || 999));
+}
+
+async function syncSharedRosterFromRows(clsKey, pairs) {
+  const existing = getRosterForClass(clsKey);
+  const map = new Map();
+  const normFn = r => String(r || "").trim().replace(/^0+/, "").toLowerCase();
+
+  existing.forEach(st => {
+    const k = normFn(st.roll) || st.name.toLowerCase();
+    map.set(k, { roll: st.roll, name: st.name });
+  });
+
+  (pairs || []).forEach(p => {
+    const rTrim = String(p.roll || "").trim();
+    const nTrim = String(p.name || "").trim();
+    if (!rTrim && !nTrim) return;
+    const k = normFn(rTrim) || nTrim.toLowerCase();
+    if (!map.has(k)) {
+      map.set(k, { roll: rTrim, name: nTrim });
+    } else {
+      const cur = map.get(k);
+      if (rTrim) cur.roll = rTrim;
+      if (nTrim) cur.name = nTrim;
+    }
+  });
+
+  const nextRoster = Array.from(map.values()).sort((a, b) => (parseInt(a.roll, 10) || 999) - (parseInt(b.roll, 10) || 999));
+  liveData.students[clsKey] = nextRoster;
+  await savePath(`students/${clsKey}`, nextRoster);
 }
 
 function addAllSubjectStudentRow(roll = "", name = "", scores = {}) {
@@ -1100,9 +1176,15 @@ async function saveAllSubjectsLive() {
     });
   });
 
+  const rosterPairs = rows.map(tr => ({
+    roll: tr.querySelector(".mat-roll").value.trim(),
+    name: tr.querySelector(".mat-name").value.trim()
+  })).filter(p => p.roll || p.name);
+
+  await syncSharedRosterFromRows(clsKey, rosterPairs);
   liveData.marks[clsKey] = updatedClassMarks;
   await savePath(`marks/${clsKey}`, updatedClassMarks);
-  showToast(`Saved Half Yearly Exam 2026 marks for ${studentCount} students in ${clsRaw}!`);
+  showToast(`Saved Half Yearly Exam 2026 marks & synced ${studentCount} student names in ${clsRaw}!`);
 }
 
 function loadSingleSubjectEditor() {
@@ -1177,14 +1259,38 @@ async function saveSingleSubjectLive() {
 function loadDuesEditor() {
   const clsKey = sanitizeKey(document.getElementById("adminDueClass").value);
   const rawDues = liveData.dues[clsKey];
-  const list = Array.isArray(rawDues) ? rawDues.filter(Boolean) : (rawDues ? Object.values(rawDues) : []);
+  const existingDues = Array.isArray(rawDues) ? rawDues.filter(Boolean) : (rawDues ? Object.values(rawDues) : []);
+  const rosterList = getRosterForClass(clsKey);
+  const normFn = r => String(r || "").trim().replace(/^0+/, "").toLowerCase();
+
+  const mergedMap = new Map();
+  rosterList.forEach(st => {
+    const k = normFn(st.roll) || st.name.toLowerCase();
+    mergedMap.set(k, { roll: st.roll || "", name: st.name || "", dueAmount: "", remark: "" });
+  });
+
+  existingDues.forEach(d => {
+    const rTrim = String(d.roll || "").trim();
+    const nTrim = String(d.name || "").trim();
+    if (!rTrim && !nTrim) return;
+    const k = normFn(rTrim) || nTrim.toLowerCase();
+    const prev = mergedMap.get(k) || { roll: rTrim, name: nTrim, dueAmount: "", remark: "" };
+    mergedMap.set(k, {
+      roll: rTrim || prev.roll,
+      name: nTrim || prev.name,
+      dueAmount: d.dueAmount !== undefined ? d.dueAmount : prev.dueAmount,
+      remark: d.remark || prev.remark || ""
+    });
+  });
+
+  const mergedList = Array.from(mergedMap.values()).sort((a, b) => (parseInt(a.roll, 10) || 999) - (parseInt(b.roll, 10) || 999));
   const tbody = document.getElementById("duesEditorBody");
   tbody.innerHTML = "";
-  if (!list.length) {
+  if (!mergedList.length) {
     addDueStudentRow("", "", "", "");
     return;
   }
-  list.forEach(d => addDueStudentRow(d.roll || "", d.name || "", d.dueAmount || "", d.remark || ""));
+  mergedList.forEach(d => addDueStudentRow(d.roll || "", d.name || "", d.dueAmount || "", d.remark || ""));
 }
 
 function addDueStudentRow(roll = "", name = "", dueAmount = "", remark = "") {
@@ -1216,9 +1322,10 @@ async function saveDuesLive() {
     }
   }
 
+  await syncSharedRosterFromRows(clsKey, records.map(r => ({ roll: r.roll, name: r.name })));
   liveData.dues[clsKey] = records;
   await savePath(`dues/${clsKey}`, records);
-  showToast(`Saved school due records for ${clsRaw}!`);
+  showToast(`Saved school due records & synced student names for ${clsRaw}!`);
 }
 
 function renderPaymentsList() {

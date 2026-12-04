@@ -902,6 +902,7 @@ let liveData = {
   teachers: [],
   notices: [],
   photos: [],
+  students: {},
   marks: {},
   dues: {},
   payments: [],
@@ -966,6 +967,7 @@ async function fetchLiveDatabase() {
       liveData.teachers = Array.isArray(data.teachers) ? data.teachers.filter(Boolean) : (data.teachers ? Object.values(data.teachers) : DEFAULT_TEACHERS);
       liveData.notices = Array.isArray(data.notices) ? data.notices.filter(Boolean) : (data.notices ? Object.values(data.notices) : []);
       liveData.photos = Array.isArray(data.photos) ? data.photos.filter(Boolean) : (data.photos ? Object.values(data.photos) : []);
+      liveData.students = data.students || {};
       liveData.marks = data.marks || {};
       liveData.dues = data.dues || {};
       liveData.payments = Array.isArray(data.payments) ? data.payments.filter(Boolean) : (data.payments ? Object.values(data.payments) : []);
@@ -1311,6 +1313,11 @@ function searchStudentResult() {
     return;
   }
 
+  const rosterList = Array.isArray(liveData.students && liveData.students[cls])
+    ? liveData.students[cls].filter(Boolean)
+    : ((liveData.students && liveData.students[cls]) ? Object.values(liveData.students[cls]) : []);
+  const rosterRec = rosterList.find(st => normalizeRoll(st.roll) === rollInput) || null;
+
   const classData = liveData.marks[cls];
   if (!classData) {
     out.innerHTML = `<p style="margin-top:14px; color:var(--danger); font-weight:600;">No ${escapeHtml(EXAM_NAME)} marks uploaded yet for ${escapeHtml(clsRaw)}.</p>`;
@@ -1318,7 +1325,7 @@ function searchStudentResult() {
   }
 
   const matchedRows = [];
-  let studentName = (dueRec && dueRec.name) ? dueRec.name : "";
+  let studentName = (dueRec && dueRec.name) ? dueRec.name : ((rosterRec && rosterRec.name) ? rosterRec.name : "");
   let displayRoll = (dueRec && dueRec.roll) ? dueRec.roll : rollRawInput;
 
   for (const [subjKey, list] of Object.entries(classData)) {
