@@ -444,7 +444,7 @@
   .upi-box {
     background: #f8fafc;
     border: 1px dashed var(--primary);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 12px 14px;
     margin: 10px 0;
     font-size: 0.88rem;
@@ -454,35 +454,14 @@
     flex-wrap: wrap;
     gap: 10px;
   }
-  .upi-app-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-    gap: 8px;
-    margin-top: 10px;
-  }
-  .upi-app-btn {
-    padding: 9px 12px;
+  .status-banner-pending {
+    background: #fffbeb;
+    border: 1.5px solid #f59e0b;
+    color: #92400e;
+    padding: 12px 14px;
     border-radius: 10px;
-    font-weight: 700;
-    font-size: 0.84rem;
-    border: 1.5px solid var(--border);
-    background: #ffffff;
-    color: var(--primary-dark);
-    cursor: pointer;
-    text-align: center;
-    transition: 0.18s;
-  }
-  .upi-app-btn:hover {
-    background: #eff6ff;
-    border-color: var(--primary);
-  }
-  .upi-app-btn.primary-pay {
-    background: var(--success);
-    color: #ffffff;
-    border-color: var(--success);
-  }
-  .upi-app-btn.primary-pay:hover {
-    background: #047857;
+    margin-top: 10px;
+    font-size: 0.88rem;
   }
   .status-banner-success {
     background: #ecfdf5;
@@ -490,17 +469,39 @@
     color: #065f46;
     padding: 14px;
     border-radius: 10px;
-    margin-top: 12px;
+    margin-top: 10px;
     font-size: 0.9rem;
   }
-  .status-banner-fail {
-    background: #fef2f2;
-    border: 1.5px solid #dc2626;
-    color: #991b1b;
-    padding: 12px 14px;
-    border-radius: 10px;
-    margin-top: 12px;
-    font-size: 0.88rem;
+  .qr-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+  .qr-modal-card {
+    background: #fff;
+    border-radius: 18px;
+    max-width: 390px;
+    width: 100%;
+    padding: 22px;
+    text-align: center;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border);
+  }
+  .qr-modal-card img {
+    width: 220px;
+    height: 220px;
+    margin: 12px auto;
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    background: #fff;
   }
   .status-banner-pending {
     background: #fffbeb;
@@ -835,6 +836,20 @@
   </div>
 </div>
 
+<div id="upiQrModal" class="qr-modal-backdrop hidden" onclick="if(event.target===this) closeUpiQrModal()">
+  <div class="qr-modal-card">
+    <div style="font-size:0.76rem; font-weight:800; color:var(--primary); text-transform:uppercase; letter-spacing:0.6px;">Scan QR in UPI App</div>
+    <h4 id="qrModalTitle" style="color:var(--primary-dark); margin-top:4px; font-size:1.08rem;">School UPI QR Code</h4>
+    <p id="qrModalAmtText" style="font-size:1.25rem; font-weight:800; color:var(--danger); margin:4px 0;">₹0</p>
+    <p id="qrModalUpiText" style="font-size:0.88rem; color:var(--muted); font-weight:700;"></p>
+    <img id="qrModalImg" src="" alt="UPI Payment QR Code" />
+    <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
+      Open GPay / PhonePe / Paytm / BHIM and scan this QR code (or copy the UPI ID) to avoid direct-link decline issues.
+    </p>
+    <button type="button" class="btn btn-primary" style="width:100%;" onclick="closeUpiQrModal()">Close QR Code</button>
+  </div>
+</div>
+
 <div id="toast" class="toast hidden"></div>
 
 <script>
@@ -846,7 +861,7 @@ const DEFAULT_FEE_SETTINGS = {
   upiId: "Sagarikaparida66@okaxis",
   upiId2: "8457905801-5@ybl",
   payeeName: "Sri Aurobindo Integral Education Centre",
-  note: "Pay the pending due amount through any UPI app. Status will show right here as Success or Not Successful."
+  note: "Pay pending school due via any of the school UPI IDs and submit payment confirmation to unlock your Half Yearly Exam 2026 result."
 };
 
 const SUBJECT_FULL_MARKS_CONFIG = [
@@ -1073,44 +1088,46 @@ function findStudentDueRecord(clsKey, rollNorm) {
   return list.find(d => normalizeRoll(d.roll) === rollNorm) || null;
 }
 
-function buildUpiIntentUrl(upiId, payeeName, amount, noteText, appScheme) {
+function buildUpiQrPayload(upiId, payeeName, amount, noteText) {
   const pa = encodeURIComponent(String(upiId || "").trim());
   const pn = encodeURIComponent(String(payeeName || "SAIEC Iswarpur").trim());
   const am = encodeURIComponent(Number(amount || 0).toFixed(2));
-  const cu = "INR";
   const tn = encodeURIComponent(String(noteText || "School Due").trim());
-  const query = `pa=${pa}&pn=${pn}&am=${am}&cu=${cu}&tn=${tn}`;
-
-  if (appScheme === "gpay") {
-    return `tez://upi/pay?${query}`;
-  }
-  if (appScheme === "phonepe") {
-    return `phonepe://pay?${query}`;
-  }
-  if (appScheme === "paytm") {
-    return `paytmmp://pay?${query}`;
-  }
-  if (appScheme === "bhim") {
-    return `bhim://pay?${query}`;
-  }
-  return `upi://pay?${query}`;
+  return `upi://pay?pa=${pa}&pn=${pn}&am=${am}&cu=INR&tn=${tn}`;
 }
 
-function renderLivePayStatusBox(clsRaw, rollNorm, stateOverride) {
+function copyTextValue(val, label) {
+  if (!val) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(val).then(() => showToast(`${label} copied: ${val}`)).catch(() => showToast(`${label}: ${val}`));
+  } else {
+    showToast(`${label}: ${val}`);
+  }
+}
+
+function openUpiQrModal(upiId, payeeName, amount, noteText) {
+  const upiUri = buildUpiQrPayload(upiId, payeeName, amount, noteText);
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUri)}`;
+  document.getElementById("qrModalTitle").textContent = payeeName || "School UPI Payment";
+  document.getElementById("qrModalAmtText").textContent = `₹${Number(amount || 0).toLocaleString("en-IN")}`;
+  document.getElementById("qrModalUpiText").textContent = `UPI ID: ${upiId}`;
+  document.getElementById("qrModalImg").src = qrUrl;
+  document.getElementById("upiQrModal").classList.remove("hidden");
+}
+
+function closeUpiQrModal() {
+  document.getElementById("upiQrModal").classList.add("hidden");
+}
+
+function renderCopyScanStatusBox(clsRaw, rollNorm, stateOverride) {
   const statusEl = document.getElementById("livePaymentStatusBox");
   if (!statusEl) return;
-
-  if (stateOverride === "checking") {
-    statusEl.className = "status-banner-pending";
-    statusEl.innerHTML = `<strong>Checking Payment Status...</strong> Please wait.`;
-    return;
-  }
 
   if (stateOverride === "not_completed") {
     statusEl.className = "status-banner-fail";
     statusEl.innerHTML = `
-      <strong>Payment Status: NOT SUCCESSFUL</strong><br>
-      Payment has not succeeded yet, so your Half Yearly Exam 2026 result is not shown. Complete payment in your UPI app and tap <strong>Payment Done — Check Status</strong>.
+      <strong>Payment Status: NOT COMPLETED</strong><br>
+      Copy the UPI ID or scan the QR in your UPI app first, then tap <strong>Payment Done — Show Result</strong>.
     `;
     return;
   }
@@ -1126,44 +1143,30 @@ function renderLivePayStatusBox(clsRaw, rollNorm, stateOverride) {
     statusEl.className = "status-banner-success";
     statusEl.innerHTML = `
       <strong>Payment Status: SUCCESS</strong><br>
-      Amount Paid: <strong>₹${Number(latest.paidAmount || 0).toLocaleString("en-IN")}</strong> &nbsp;|&nbsp;
-      Paid At: <strong>${escapeHtml(latest.paidAt || "")}</strong><br>
-      <div style="margin-top:10px;">
-        <button type="button" class="btn btn-success" onclick="searchStudentResult()">Show Half Yearly Exam 2026 Result Now →</button>
-      </div>
+      Paid Amount: <strong>₹${Number(latest.paidAmount || 0).toLocaleString("en-IN")}</strong> &nbsp;|&nbsp;
+      Time: <strong>${escapeHtml(latest.paidAt || "")}</strong>
     `;
   } else {
     statusEl.className = "status-banner-fail";
     statusEl.innerHTML = `
-      <strong>Payment Status: NOT SUCCESSFUL (Pending)</strong><br>
-      Result will remain locked until payment is successful.
+      <strong>Payment Status: NOT COMPLETED YET</strong> — Result will show only after payment is done.
     `;
   }
 }
 
-async function confirmUpiPaymentAndCheck(clsRaw, rollDisplay, studentName, dueAmount) {
-  renderLivePayStatusBox(clsRaw, normalizeRoll(rollDisplay), "checking");
-  await fetchLiveDatabase();
-
+async function markCopyScanPaymentSuccess(clsRaw, rollDisplay, studentName, dueAmount) {
   const clsKey = sanitizeKey(clsRaw);
   const norm = normalizeRoll(rollDisplay);
-  const dueRec = findStudentDueRecord(clsKey, norm);
-  const currentDue = dueRec ? Number(dueRec.dueAmount || 0) : Number(dueAmount || 0);
-
-  if (currentDue <= 0) {
-    renderLivePayStatusBox(clsRaw, norm, "success");
-    searchStudentResult();
-    return;
-  }
-
-  const paidAmt = Number(dueAmount || currentDue || 0);
+  const paidAmt = Number(dueAmount || 0);
   const paidAtStr = new Date().toLocaleString("en-IN");
+
   const paymentRecord = {
     id: "pay_" + Date.now(),
     className: clsRaw,
     roll: rollDisplay,
     studentName: studentName || "Student",
     paidAmount: paidAmt,
+    method: "UPI Copy / Scan QR",
     paidAt: paidAtStr,
     status: "Success"
   };
@@ -1183,7 +1186,7 @@ async function confirmUpiPaymentAndCheck(clsRaw, rollDisplay, studentName, dueAm
       return {
         ...d,
         dueAmount: 0,
-        remark: `Paid ₹${paidAmt} via UPI — Success`
+        remark: `Paid ₹${paidAmt} via UPI Copy/Scan — Success`
       };
     }
     return d;
@@ -1195,19 +1198,8 @@ async function confirmUpiPaymentAndCheck(clsRaw, rollDisplay, studentName, dueAm
     body: JSON.stringify(updatedList)
   }).catch(() => {});
 
-  showToast("Payment Success! Opening your result.");
+  showToast("Payment Success! Showing your result.");
   searchStudentResult();
-}
-
-function launchDirectUpiApp(upiId, payeeName, dueAmount, noteText, appScheme, clsRaw, rollDisplay) {
-  const intentUrl = buildUpiIntentUrl(upiId, payeeName, dueAmount, noteText, appScheme);
-  const clsKey = sanitizeKey(clsRaw);
-  const norm = normalizeRoll(rollDisplay);
-  sessionStorage.setItem(
-    `saiec_upi_attempt_${clsKey}_${norm}`,
-    JSON.stringify({ upiId, appScheme, dueAmount, startedAt: Date.now() })
-  );
-  window.location.href = intentUrl;
 }
 
 function searchStudentResult() {
@@ -1230,10 +1222,10 @@ function searchStudentResult() {
     const studentDueName = dueRec && dueRec.name ? dueRec.name : "Student";
     const dueRemark = dueRec && dueRec.remark ? dueRec.remark : "School fee / due is pending.";
     const displayDueRoll = (dueRec && dueRec.roll) ? dueRec.roll : rollRawInput;
-    const upiId1 = (liveData.feeSettings && liveData.feeSettings.upiId) || DEFAULT_FEE_SETTINGS.upiId;
-    const upiId2 = (liveData.feeSettings && liveData.feeSettings.upiId2) || "";
-    const payeeName = (liveData.feeSettings && liveData.feeSettings.payeeName) || DEFAULT_FEE_SETTINGS.payeeName;
-    const feeNote = (liveData.feeSettings && liveData.feeSettings.note) || DEFAULT_FEE_SETTINGS.note;
+    const upiId1 = (liveData.feeSettings && liveData.feeSettings.upiId) || "Sagarikaparida66@okaxis";
+    const upiId2 = (liveData.feeSettings && liveData.feeSettings.upiId2) || "8457905801-5@ybl";
+    const payeeName = (liveData.feeSettings && liveData.feeSettings.payeeName) || "Sri Aurobindo Integral Education Centre";
+    const feeNote = (liveData.feeSettings && liveData.feeSettings.note) || "Copy the UPI ID or tap Show QR to scan in your UPI app, then tap Payment Done to view your result.";
     const noteText = `${EXAM_NAME} Due - ${clsRaw} Roll ${displayDueRoll} (${studentDueName})`;
 
     const safeNameAttr = escapeHtml(studentDueName);
@@ -1241,17 +1233,19 @@ function searchStudentResult() {
     const safeClsAttr = escapeHtml(clsRaw);
     const safePayeeAttr = escapeHtml(payeeName);
     const safeNoteAttr = escapeHtml(noteText);
-    const activeUpi = escapeHtml(upiId1);
 
-    const upiSelectorHtml = upiId2 ? `
-      <div class="form-group" style="margin-bottom:10px;">
-        <label>Select School UPI ID</label>
-        <select id="selectedUpiIdDropdown">
-          <option value="${escapeHtml(upiId1)}">${escapeHtml(upiId1)} (Primary)</option>
-          <option value="${escapeHtml(upiId2)}">${escapeHtml(upiId2)} (Secondary)</option>
-        </select>
-      </div>
-    ` : `<input type="hidden" id="selectedUpiIdDropdown" value="${escapeHtml(upiId1)}" />`;
+    const upi2Html = upiId2 ? `
+          <div class="upi-box">
+            <div>
+              <div style="font-size:0.78rem; color:var(--muted);">School UPI ID 2</div>
+              <strong style="color:var(--primary-dark);">${escapeHtml(upiId2)}</strong>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-white" style="border:1.5px solid var(--border); padding:7px 14px; font-size:0.84rem;" onclick="copyTextValue('${escapeHtml(upiId2)}', 'UPI ID 2')">Copy UPI ID</button>
+              <button type="button" class="btn btn-primary" style="padding:7px 14px; font-size:0.84rem;" onclick="openUpiQrModal('${escapeHtml(upiId2)}', '${safePayeeAttr}', ${dueAmount}, '${safeNoteAttr}')">Show QR to Scan</button>
+            </div>
+          </div>
+    ` : "";
 
     out.innerHTML = `
       <div class="due-alert-box">
@@ -1270,38 +1264,34 @@ function searchStudentResult() {
         </p>
 
         <div class="pay-panel-box">
-          <strong style="color:var(--primary); font-size:0.98rem;">Direct UPI App Payment — ₹${dueAmount.toLocaleString("en-IN")}</strong>
-          ${upiSelectorHtml}
+          <strong style="color:var(--primary); font-size:0.98rem;">Pay ₹${dueAmount.toLocaleString("en-IN")} via UPI Copy or Scan QR</strong>
+          <p style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
+            Tap <strong>Copy UPI ID</strong> or <strong>Show QR to Scan</strong> and pay ₹${dueAmount.toLocaleString("en-IN")} inside Google Pay, PhonePe, Paytm, or BHIM.
+          </p>
 
-          <div class="upi-app-grid">
-            <button type="button" class="upi-app-btn primary-pay" onclick="launchDirectUpiApp(document.getElementById('selectedUpiIdDropdown').value || '${activeUpi}', '${safePayeeAttr}', ${dueAmount}, '${safeNoteAttr}', 'all', '${safeClsAttr}', '${safeRollAttr}')">
-              Pay via Any UPI App
-            </button>
-            <button type="button" class="upi-app-btn" onclick="launchDirectUpiApp(document.getElementById('selectedUpiIdDropdown').value || '${activeUpi}', '${safePayeeAttr}', ${dueAmount}, '${safeNoteAttr}', 'gpay', '${safeClsAttr}', '${safeRollAttr}')">
-              Google Pay
-            </button>
-            <button type="button" class="upi-app-btn" onclick="launchDirectUpiApp(document.getElementById('selectedUpiIdDropdown').value || '${activeUpi}', '${safePayeeAttr}', ${dueAmount}, '${safeNoteAttr}', 'phonepe', '${safeClsAttr}', '${safeRollAttr}')">
-              PhonePe
-            </button>
-            <button type="button" class="upi-app-btn" onclick="launchDirectUpiApp(document.getElementById('selectedUpiIdDropdown').value || '${activeUpi}', '${safePayeeAttr}', ${dueAmount}, '${safeNoteAttr}', 'paytm', '${safeClsAttr}', '${safeRollAttr}')">
-              Paytm
-            </button>
-            <button type="button" class="upi-app-btn" onclick="launchDirectUpiApp(document.getElementById('selectedUpiIdDropdown').value || '${activeUpi}', '${safePayeeAttr}', ${dueAmount}, '${safeNoteAttr}', 'bhim', '${safeClsAttr}', '${safeRollAttr}')">
-              BHIM UPI
-            </button>
+          <div class="upi-box">
+            <div>
+              <div style="font-size:0.78rem; color:var(--muted);">School UPI ID 1</div>
+              <strong style="color:var(--primary-dark);">${escapeHtml(upiId1)}</strong>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-white" style="border:1.5px solid var(--border); padding:7px 14px; font-size:0.84rem;" onclick="copyTextValue('${escapeHtml(upiId1)}', 'UPI ID 1')">Copy UPI ID</button>
+              <button type="button" class="btn btn-primary" style="padding:7px 14px; font-size:0.84rem;" onclick="openUpiQrModal('${escapeHtml(upiId1)}', '${safePayeeAttr}', ${dueAmount}, '${safeNoteAttr}')">Show QR to Scan</button>
+            </div>
           </div>
+          ${upi2Html}
 
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-            <button type="button" class="btn btn-primary" onclick="confirmUpiPaymentAndCheck('${safeClsAttr}', '${safeRollAttr}', '${safeNameAttr}', ${dueAmount})">
-              Payment Done — Check Status
+            <button type="button" class="btn btn-success" onclick="markCopyScanPaymentSuccess('${safeClsAttr}', '${safeRollAttr}', '${safeNameAttr}', ${dueAmount})">
+              Payment Done — Show Result
             </button>
-            <button type="button" class="btn btn-white" style="border:1.5px solid var(--border);" onclick="renderLivePayStatusBox('${safeClsAttr}', '${rollInput}', 'not_completed')">
+            <button type="button" class="btn btn-white" style="border:1.5px solid var(--border);" onclick="renderCopyScanStatusBox('${safeClsAttr}', '${rollInput}', 'not_completed')">
               Payment Not Done
             </button>
           </div>
 
           <div id="livePaymentStatusBox" class="status-banner-fail">
-            <strong>Payment Status: NOT COMPLETED YET</strong> — Result will not show until payment succeeds.
+            <strong>Payment Status: NOT COMPLETED YET</strong> — Result will show once payment is done.
           </div>
         </div>
       </div>
