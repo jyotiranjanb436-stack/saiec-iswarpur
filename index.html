@@ -638,17 +638,25 @@
     flex-wrap: wrap;
     gap: 8px;
   }
+  .cert-header-flex {
+    display: grid;
+    grid-template-columns: 92px 1fr 92px;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
   .cert-emblem-box {
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   .cert-school-svg {
-    width: 78px;
-    height: 78px;
-    margin-bottom: 8px;
+    width: 82px;
+    height: 82px;
+    display: block;
+    margin: 0 auto;
   }
   .cert-odia-name {
     font-size: 1.08rem;
@@ -1683,27 +1691,39 @@ function generateDigitalCertificate() {
         </div>
 
         <div class="cert-emblem-box">
-          <!-- Official School Symbol (Sri Aurobindo Lotus & Integral Education Emblem) -->
-          <svg class="cert-school-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="SAIEC School Emblem">
-            <circle cx="60" cy="60" r="56" fill="#eff6ff" stroke="#1e3a8a" stroke-width="4"/>
-            <circle cx="60" cy="60" r="49" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="4 2"/>
-            <!-- Lotus Petals -->
-            <path d="M60 22 C68 38, 68 52, 60 64 C52 52, 52 38, 60 22 Z" fill="#f59e0b" stroke="#1e3a8a" stroke-width="1.5"/>
-            <path d="M60 64 C46 54, 34 44, 34 32 C46 36, 56 48, 60 64 Z" fill="#fbbf24" stroke="#1e3a8a" stroke-width="1.5"/>
-            <path d="M60 64 C74 54, 86 44, 86 32 C74 36, 64 48, 60 64 Z" fill="#fbbf24" stroke="#1e3a8a" stroke-width="1.5"/>
-            <path d="M60 66 C40 64, 24 58, 22 48 C36 48, 50 54, 60 66 Z" fill="#fde68a" stroke="#1e3a8a" stroke-width="1.5"/>
-            <path d="M60 66 C80 64, 96 58, 98 48 C84 48, 70 54, 60 66 Z" fill="#fde68a" stroke="#1e3a8a" stroke-width="1.5"/>
-            <!-- Integral Symbol Core -->
-            <circle cx="60" cy="66" r="10" fill="#1e3a8a" stroke="#ffffff" stroke-width="2"/>
-            <circle cx="60" cy="66" r="4" fill="#fbbf24"/>
-            <!-- Motto Ribbon -->
-            <rect x="24" y="83" width="72" height="16" rx="8" fill="#1e3a8a"/>
-            <text x="60" y="94" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold" font-family="sans-serif">SAIEC • 2003</text>
-          </svg>
-
-          <div class="cert-odia-name">ଶ୍ରୀ ଅରବିନ୍ଦ ପୂର୍ଣ୍ଣାଙ୍ଗ ଶିକ୍ଷା କେନ୍ଦ୍ର, ଇଶ୍ୱରପୁର</div>
-          <div class="cert-eng-name">SRI AUROBINDO INTEGRAL EDUCATION CENTRE</div>
-          <div class="cert-sub-loc">Iswarpur, Balasore, Odisha • Established 2003</div>
+          <div class="cert-header-flex">
+            <div><svg class="cert-school-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="SAIEC School Emblem">
+              <circle cx="60" cy="60" r="55" fill="#eff6ff" stroke="#1e3a8a" stroke-width="4"/>
+              <circle cx="60" cy="60" r="48" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="4 2"/>
+              <path d="M60 22 C68 38, 68 52, 60 64 C52 52, 52 38, 60 22 Z" fill="#f59e0b" stroke="#1e3a8a" stroke-width="1.5"/>
+              <path d="M60 64 C46 54, 34 44, 34 32 C46 36, 56 48, 60 64 Z" fill="#fbbf24" stroke="#1e3a8a" stroke-width="1.5"/>
+              <path d="M60 64 C74 54, 86 44, 86 32 C74 36, 64 48, 60 64 Z" fill="#fbbf24" stroke="#1e3a8a" stroke-width="1.5"/>
+              <path d="M60 66 C40 64, 24 58, 22 48 C36 48, 50 54, 60 66 Z" fill="#fde68a" stroke="#1e3a8a" stroke-width="1.5"/>
+              <path d="M60 66 C80 64, 96 58, 98 48 C84 48, 70 54, 60 66 Z" fill="#fde68a" stroke="#1e3a8a" stroke-width="1.5"/>
+              <circle cx="60" cy="66" r="10" fill="#1e3a8a" stroke="#ffffff" stroke-width="2"/>
+              <circle cx="60" cy="66" r="4" fill="#fbbf24"/>
+              <rect x="24" y="83" width="72" height="16" rx="8" fill="#1e3a8a"/>
+              <text x="60" y="94" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold" font-family="sans-serif">SAIEC • 2003</text>
+            </svg></div>
+            <div>
+              <div class="cert-odia-name">ଶ୍ରୀ ଅରବିନ୍ଦ ପୂର୍ଣ୍ଣାଙ୍ଗ ଶିକ୍ଷା କେନ୍ଦ୍ର, ଇଶ୍ୱରପୁର</div>
+              <div class="cert-eng-name">SRI AUROBINDO INTEGRAL EDUCATION CENTRE</div>
+              <div class="cert-sub-loc">Iswarpur, Balasore, Odisha • Established 2003</div>
+            </div>
+            <div><svg class="cert-school-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="SAIEC School Emblem">
+              <circle cx="60" cy="60" r="55" fill="#eff6ff" stroke="#1e3a8a" stroke-width="4"/>
+              <circle cx="60" cy="60" r="48" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="4 2"/>
+              <path d="M60 22 C68 38, 68 52, 60 64 C52 52, 52 38, 60 22 Z" fill="#f59e0b" stroke="#1e3a8a" stroke-width="1.5"/>
+              <path d="M60 64 C46 54, 34 44, 34 32 C46 36, 56 48, 60 64 Z" fill="#fbbf24" stroke="#1e3a8a" stroke-width="1.5"/>
+              <path d="M60 64 C74 54, 86 44, 86 32 C74 36, 64 48, 60 64 Z" fill="#fbbf24" stroke="#1e3a8a" stroke-width="1.5"/>
+              <path d="M60 66 C40 64, 24 58, 22 48 C36 48, 50 54, 60 66 Z" fill="#fde68a" stroke="#1e3a8a" stroke-width="1.5"/>
+              <path d="M60 66 C80 64, 96 58, 98 48 C84 48, 70 54, 60 66 Z" fill="#fde68a" stroke="#1e3a8a" stroke-width="1.5"/>
+              <circle cx="60" cy="66" r="10" fill="#1e3a8a" stroke="#ffffff" stroke-width="2"/>
+              <circle cx="60" cy="66" r="4" fill="#fbbf24"/>
+              <rect x="24" y="83" width="72" height="16" rx="8" fill="#1e3a8a"/>
+              <text x="60" y="94" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold" font-family="sans-serif">SAIEC • 2003</text>
+            </svg></div>
+          </div>
 
           <div class="cert-ribbon">CERTIFICATE OF MERIT &amp; PARTICIPATION</div>
           <div class="cert-event-title">ANNUAL SCIENCE EXHIBITION — 2026</div>
@@ -1775,6 +1795,73 @@ function downloadCertificateAsImage() {
   ctx.fillText(`Sl. No.: ${c.slNo || "SAIEC/SE-2026/001"}`, 80, 95);
   ctx.textAlign = "right";
   ctx.fillText(`Date: ${c.certDate || "12 December 2026"}`, 1320, 95);
+
+  function drawSchoolEmblemOnCanvas(cx, cy, radius) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    const s = radius / 52;
+    ctx.scale(s, s);
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 52, 0, Math.PI * 2);
+    ctx.fillStyle = "#eff6ff";
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#1e3a8a";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 45, 0, Math.PI * 2);
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#d97706";
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#f59e0b";
+    ctx.strokeStyle = "#1e3a8a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, -14, 10, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#fbbf24";
+    ctx.beginPath();
+    ctx.ellipse(-18, -6, 9, 21, -0.55, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(18, -6, 9, 21, 0.55, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 8, 11, 0, Math.PI * 2);
+    ctx.fillStyle = "#1e3a8a";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 8, 4, 0, Math.PI * 2);
+    ctx.fillStyle = "#fbbf24";
+    ctx.fill();
+
+    ctx.fillStyle = "#1e3a8a";
+    ctx.fillRect(-38, 25, 76, 18);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("SAIEC • 2003", 0, 38);
+    ctx.restore();
+  }
+
+  // Left & Right School Symbols
+  drawSchoolEmblemOnCanvas(150, 165, 58);
+  drawSchoolEmblemOnCanvas(1250, 165, 58);
 
   // School Emblem Circle + Lotus motif
   ctx.save();
