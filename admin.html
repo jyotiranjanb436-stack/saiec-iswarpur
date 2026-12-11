@@ -686,6 +686,10 @@
             <input type="text" id="certSlNoInput" placeholder="e.g. SAIEC/SE-2026/001" />
           </div>
         </div>
+        <div class="form-group">
+          <label>Science Teacher Name (Auto by Class, or type custom for other classes)</label>
+          <input type="text" id="certScienceTeacherInput" placeholder="Class VII & VIII: Jyotiranjan Behera | Class VI: Hemanta Behera | Class V: Gayadhar Parida | Class IV: Barun Kumar Behera" />
+        </div>
         <button class="btn btn-success" onclick="addCertificateStudentLive()">+ Add Student & Allow Certificate Download</button>
       </div>
 
@@ -1539,7 +1543,7 @@ function renderCertificatesAdminList() {
         <strong>${escapeHtml(c.studentName)}</strong> (${escapeHtml(c.className)}${c.roll ? ` • Roll ${escapeHtml(c.roll)}` : ""})
         <span style="background:#dbeafe; color:#1e3a8a; padding:2px 8px; border-radius:999px; font-size:0.75rem; font-weight:800; margin-left:6px;">${escapeHtml(c.slNo || "")}</span>
         <div style="font-size:0.85rem; color:var(--muted); margin-top:2px;">
-          <strong>Project:</strong> ${escapeHtml(c.projectTitle)} &nbsp;|&nbsp; <strong>Award:</strong> ${escapeHtml(c.award || "Participation & Merit")}
+          <strong>Project:</strong> ${escapeHtml(c.projectTitle)} &nbsp;|&nbsp; <strong>Science Teacher:</strong> ${escapeHtml(c.scienceTeacher || resolveDefaultScienceTeacher(c.className))} &nbsp;|&nbsp; <strong>Award:</strong> ${escapeHtml(c.award || "Participation & Merit")}
         </div>
       </div>
       <div style="display:flex; gap:6px;">
@@ -1547,6 +1551,23 @@ function renderCertificatesAdminList() {
       </div>
     </div>
   `).join("");
+}
+
+function resolveDefaultScienceTeacher(clsRaw) {
+  const k = String(clsRaw || "").trim().toLowerCase().replace(/\s+/g, " ");
+  if (k === "class vii" || k === "vii" || k === "class viii" || k === "viii") {
+    return "Jyotiranjan Behera";
+  }
+  if (k === "class vi" || k === "vi") {
+    return "Hemanta Behera";
+  }
+  if (k === "class v" || k === "v") {
+    return "Gayadhar Parida";
+  }
+  if (k === "class iv" || k === "iv") {
+    return "Barun Kumar Behera";
+  }
+  return "Jyotiranjan Behera";
 }
 
 async function addCertificateStudentLive() {
@@ -1557,6 +1578,8 @@ async function addCertificateStudentLive() {
   const projectTitle = document.getElementById("certProjectTitleInput").value.trim();
   const award = document.getElementById("certAwardInput").value.trim() || "Participation & Merit";
   const certDate = document.getElementById("certDateInput").value.trim() || "12 December 2026";
+  const customTeacher = document.getElementById("certScienceTeacherInput").value.trim();
+  const scienceTeacher = customTeacher || resolveDefaultScienceTeacher(className);
   let slNo = document.getElementById("certSlNoInput").value.trim();
 
   if (!studentName || !projectTitle) {
@@ -1579,7 +1602,8 @@ async function addCertificateStudentLive() {
     parentName,
     projectTitle,
     award,
-    certDate
+    certDate,
+    scienceTeacher
   });
 
   liveData.certificates = existing;
@@ -1590,6 +1614,7 @@ async function addCertificateStudentLive() {
   document.getElementById("certParentNameInput").value = "";
   document.getElementById("certProjectTitleInput").value = "";
   document.getElementById("certSlNoInput").value = "";
+  document.getElementById("certScienceTeacherInput").value = "";
   renderCertificatesAdminList();
   showToast(`Added ${studentName} for Digital Certificate download!`);
 }

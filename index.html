@@ -991,7 +991,7 @@
   <div class="card">
     <div id="certLookupBox">
       <h4>Instant Digital Certificate Generator</h4>
-      <div class="grid-2" style="margin-top:12px;">
+      <div class="grid-3" style="margin-top:12px;">
         <div class="form-group">
           <label>Select Class</label>
           <select id="certLookupClass">
@@ -1012,6 +1012,10 @@
         <div class="form-group">
           <label>Enter Your Full Name</label>
           <input type="text" id="certLookupName" autocomplete="off" placeholder="Enter your full name..." onkeyup="if(event.key==='Enter') generateDigitalCertificate()" />
+        </div>
+        <div class="form-group">
+          <label>Science Teacher (Optional for Other Classes)</label>
+          <input type="text" id="certLookupTeacherOverride" autocomplete="off" placeholder="Auto by class or type teacher name..." />
         </div>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
@@ -1636,9 +1640,34 @@ function normalizePersonName(str) {
   return String(str || "").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
+function resolveScienceTeacherName(clsRaw, savedTeacher, overrideTeacher) {
+  if (overrideTeacher && String(overrideTeacher).trim()) {
+    return String(overrideTeacher).trim();
+  }
+  if (savedTeacher && String(savedTeacher).trim()) {
+    return String(savedTeacher).trim();
+  }
+  const k = String(clsRaw || "").trim().toLowerCase().replace(/\s+/g, " ");
+  if (k === "class vii" || k === "vii" || k === "class viii" || k === "viii") {
+    return "Jyotiranjan Behera";
+  }
+  if (k === "class vi" || k === "vi") {
+    return "Hemanta Behera";
+  }
+  if (k === "class v" || k === "v") {
+    return "Gayadhar Parida";
+  }
+  if (k === "class iv" || k === "iv") {
+    return "Barun Kumar Behera";
+  }
+  return "Jyotiranjan Behera";
+}
+
 function generateDigitalCertificate() {
   const clsSelected = document.getElementById("certLookupClass").value;
   const rawName = document.getElementById("certLookupName").value.trim();
+  const overrideTeacherInput = document.getElementById("certLookupTeacherOverride");
+  const overrideTeacher = overrideTeacherInput ? overrideTeacherInput.value.trim() : "";
   const normInput = normalizePersonName(rawName);
   const out = document.getElementById("certificateOutput");
 
@@ -1668,7 +1697,13 @@ function generateDigitalCertificate() {
     return;
   }
 
-  window._activeCertRecord = match;
+  const scienceTeacherName = resolveScienceTeacherName(match.className, match.scienceTeacher, overrideTeacher);
+  const principalName = "Gayadhar Parida";
+  window._activeCertRecord = {
+    ...match,
+    scienceTeacherResolved: scienceTeacherName,
+    principalResolved: principalName
+  };
 
   const parentPart = match.parentName
     ? `Son / Daughter of <span class="cert-fill-inline">${escapeHtml(match.parentName)}</span> , `
@@ -1713,17 +1748,12 @@ function generateDigitalCertificate() {
               <div class="cert-sub-loc">Iswarpur, Balasore, Odisha • Established 2003</div>
             </div>
             <div><svg class="cert-school-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="Right Symbol">
-              <!-- Upward Triangle -->
               <polygon points="60,12 108,84 12,84" fill="none" stroke="#d97706" stroke-width="3.2"/>
-              <!-- Downward Triangle -->
               <polygon points="60,108 12,36 108,36" fill="none" stroke="#d97706" stroke-width="3.2"/>
-              <!-- Central Square -->
               <rect x="38" y="38" width="44" height="44" fill="#fffbeb" fill-opacity="0.7" stroke="#d97706" stroke-width="3"/>
-              <!-- Waves -->
               <path d="M40 66 Q45 63 50 66 T60 66 T70 66 T80 66" fill="none" stroke="#d97706" stroke-width="2.2"/>
               <path d="M40 72 Q45 69 50 72 T60 72 T70 72 T80 72" fill="none" stroke="#d97706" stroke-width="2.2"/>
               <path d="M40 78 Q45 75 50 78 T60 78 T70 78 T80 78" fill="none" stroke="#d97706" stroke-width="2.2"/>
-              <!-- Lotus Petals -->
               <path d="M60 44 C64 52, 64 58, 60 62 C56 58, 56 52, 60 44 Z" fill="#f59e0b" stroke="#d97706" stroke-width="1.5"/>
               <path d="M53 48 C57 54, 58 58, 58 62 C53 60, 50 55, 53 48 Z" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/>
               <path d="M67 48 C63 54, 62 58, 62 62 C67 60, 70 55, 67 48 Z" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/>
@@ -1746,8 +1776,8 @@ function generateDigitalCertificate() {
 
         <div class="cert-signatures-row">
           <div class="cert-sig-block">
-            <div class="cert-sig-script">Jyotiranjan Behera</div>
-            <div class="cert-sig-line">Jyotiranjan Behera</div>
+            <div class="cert-sig-script">${escapeHtml(scienceTeacherName)}</div>
+            <div class="cert-sig-line">${escapeHtml(scienceTeacherName)}</div>
             <div class="cert-sig-role">Science Teacher, SAIEC</div>
           </div>
 
@@ -1758,8 +1788,8 @@ function generateDigitalCertificate() {
           </div>
 
           <div class="cert-sig-block">
-            <div class="cert-sig-script">Gayadhara Parida</div>
-            <div class="cert-sig-line">Gayadhara Parida</div>
+            <div class="cert-sig-script">${escapeHtml(principalName)}</div>
+            <div class="cert-sig-line">${escapeHtml(principalName)}</div>
             <div class="cert-sig-role">Principal, SAIEC Iswarpur</div>
           </div>
         </div>
@@ -2064,7 +2094,7 @@ function downloadCertificateAsImage() {
   // Signatures
   ctx.fillStyle = "#1e3a8a";
   ctx.font = "italic bold 24px Georgia, serif";
-  ctx.fillText("Jyotiranjan Behera", 260, 855);
+  ctx.fillText(c.scienceTeacherResolved || resolveScienceTeacherName(c.className, c.scienceTeacher, ""), 260, 855);
   ctx.strokeStyle = "#1e3a8a";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -2073,7 +2103,7 @@ function downloadCertificateAsImage() {
   ctx.stroke();
   ctx.fillStyle = "#0f172a";
   ctx.font = "bold 19px sans-serif";
-  ctx.fillText("Jyotiranjan Behera", 260, 892);
+  ctx.fillText(c.scienceTeacherResolved || resolveScienceTeacherName(c.className, c.scienceTeacher, ""), 260, 892);
   ctx.fillStyle = "#475569";
   ctx.font = "bold 16px sans-serif";
   ctx.fillText("Science Teacher, SAIEC", 260, 915);
@@ -2103,7 +2133,7 @@ function downloadCertificateAsImage() {
   // Principal Signature
   ctx.fillStyle = "#1e3a8a";
   ctx.font = "italic bold 24px Georgia, serif";
-  ctx.fillText("Gayadhara Parida", 1140, 855);
+  ctx.fillText("Gayadhar Parida", 1140, 855);
   ctx.strokeStyle = "#1e3a8a";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -2112,7 +2142,7 @@ function downloadCertificateAsImage() {
   ctx.stroke();
   ctx.fillStyle = "#0f172a";
   ctx.font = "bold 19px sans-serif";
-  ctx.fillText("Gayadhara Parida", 1140, 892);
+  ctx.fillText("Gayadhar Parida", 1140, 892);
   ctx.fillStyle = "#475569";
   ctx.font = "bold 16px sans-serif";
   ctx.fillText("Principal, SAIEC Iswarpur", 1140, 915);
