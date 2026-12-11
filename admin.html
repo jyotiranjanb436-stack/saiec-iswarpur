@@ -334,6 +334,7 @@
       <button class="q-link" id="qnav-notices" onclick="openAdminSection('notices')">3. Notices & Photo</button>
       <button class="q-link" id="qnav-photos" onclick="openAdminSection('photos')">4. School Photos</button>
       <button class="q-link" id="qnav-teachers" onclick="openAdminSection('teachers')">5. Teachers & Photo</button>
+      <button class="q-link" id="qnav-certificates" onclick="openAdminSection('certificates')">6. Science Certificates</button>
     </div>
 
     <div class="card" id="sec-marks">
@@ -624,6 +625,74 @@
       <div id="adminTeacherList" style="margin-top:14px;"></div>
     </div>
 
+    <div class="card hidden" id="sec-certificates">
+      <h3>6. Science Exhibition 2026 — Digital Certificate Student List</h3>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+        Only students added in this approved list can generate & download their official <strong>Science Exhibition Digital Certificate</strong> on the website.
+        Signatures are automatically set for <strong>Gayadhara Parida (Principal)</strong> and <strong>Jyotiranjan Behera (Science Teacher)</strong>.
+      </p>
+
+      <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:16px;">
+        <h4 style="color:var(--primary-dark); font-size:1rem; margin-bottom:10px;">Add Eligible Student for Digital Certificate</h4>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Student Full Name *</label>
+            <input type="text" id="certStudentNameInput" placeholder="e.g. Subham Kumar Sahoo" />
+          </div>
+          <div class="form-group">
+            <label>Class *</label>
+            <select id="certStudentClassInput">
+              <option value="Nursery">Nursery</option>
+              <option value="LKG">LKG</option>
+              <option value="UKG">UKG</option>
+              <option value="Class I">Class I</option>
+              <option value="Class II">Class II</option>
+              <option value="Class III">Class III</option>
+              <option value="Class IV">Class IV</option>
+              <option value="Class V">Class V</option>
+              <option value="Class VI" selected>Class VI</option>
+              <option value="Class VII">Class VII</option>
+              <option value="Class VIII">Class VIII</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Roll No. (Optional)</label>
+            <input type="text" id="certStudentRollInput" placeholder="e.g. 01" />
+          </div>
+          <div class="form-group">
+            <label>Father's / Guardian's Name (Optional)</label>
+            <input type="text" id="certParentNameInput" placeholder="e.g. Ramesh Chandra Sahoo" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Science Project / Model Title *</label>
+            <input type="text" id="certProjectTitleInput" placeholder="e.g. Automatic Smart Street Light System" />
+          </div>
+          <div class="form-group">
+            <label>Position / Award (Optional)</label>
+            <input type="text" id="certAwardInput" value="Participation & Merit" placeholder="e.g. 1st Position / Participation & Merit" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Certificate Date</label>
+            <input type="text" id="certDateInput" value="12 December 2026" />
+          </div>
+          <div class="form-group">
+            <label>Certificate Serial No. (Auto if blank)</label>
+            <input type="text" id="certSlNoInput" placeholder="e.g. SAIEC/SE-2026/001" />
+          </div>
+        </div>
+        <button class="btn btn-success" onclick="addCertificateStudentLive()">+ Add Student & Allow Certificate Download</button>
+      </div>
+
+      <h4 style="color:var(--primary); font-size:1.05rem; margin-bottom:8px;">Approved Students for Science Exhibition Certificate</h4>
+      <div id="adminCertificatesList"></div>
+    </div>
+
   </div>
 </div>
 
@@ -700,7 +769,8 @@ let liveData = {
   payments: [],
   feeSettings: { ...DEFAULT_FEE_SETTINGS },
   classSubjects: {},
-  customSubjectMarks: {}
+  customSubjectMarks: {},
+  certificates: []
 };
 
 function showToast(msg) {
@@ -747,10 +817,13 @@ function compressImageFile(file, maxWidth, quality, callback) {
 
 function openAdminSection(secName) {
   activeSection = secName;
-  ["marks", "dues", "notices", "photos", "teachers"].forEach(k => {
+  ["marks", "dues", "notices", "photos", "teachers", "certificates"].forEach(k => {
     document.getElementById("sec-" + k).classList.toggle("hidden", k !== secName);
     document.getElementById("qnav-" + k).classList.toggle("active", k === secName);
   });
+  if (secName === "certificates") {
+    renderCertificatesAdminList();
+  }
   if (secName === "dues") {
     populateFeeSettingsInputs();
     loadDuesEditor();
@@ -804,6 +877,7 @@ async function fetchLiveDatabase() {
       };
       liveData.classSubjects = data.classSubjects || {};
       liveData.customSubjectMarks = data.customSubjectMarks || {};
+      liveData.certificates = Array.isArray(data.certificates) ? data.certificates.filter(Boolean) : (data.certificates ? Object.values(data.certificates) : []);
     } else {
       liveData.teachers = DEFAULT_TEACHERS;
     }
@@ -1448,6 +1522,83 @@ function renderAdminViews() {
   populateFeeSettingsInputs();
   loadDuesEditor();
   renderPaymentsList();
+  renderCertificatesAdminList();
+}
+
+function renderCertificatesAdminList() {
+  const box = document.getElementById("adminCertificatesList");
+  if (!box) return;
+  const list = liveData.certificates || [];
+  if (!list.length) {
+    box.innerHTML = "<p style='color:var(--muted); font-size:0.88rem;'>No students added for Science Exhibition certificate yet.</p>";
+    return;
+  }
+  box.innerHTML = list.slice().reverse().map(c => `
+    <div class="list-row">
+      <div>
+        <strong>${escapeHtml(c.studentName)}</strong> (${escapeHtml(c.className)}${c.roll ? ` • Roll ${escapeHtml(c.roll)}` : ""})
+        <span style="background:#dbeafe; color:#1e3a8a; padding:2px 8px; border-radius:999px; font-size:0.75rem; font-weight:800; margin-left:6px;">${escapeHtml(c.slNo || "")}</span>
+        <div style="font-size:0.85rem; color:var(--muted); margin-top:2px;">
+          <strong>Project:</strong> ${escapeHtml(c.projectTitle)} &nbsp;|&nbsp; <strong>Award:</strong> ${escapeHtml(c.award || "Participation & Merit")}
+        </div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-danger" onclick="deleteCertificateStudent('${escapeHtml(c.id)}')">Remove</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function addCertificateStudentLive() {
+  const studentName = document.getElementById("certStudentNameInput").value.trim();
+  const className = document.getElementById("certStudentClassInput").value;
+  const roll = document.getElementById("certStudentRollInput").value.trim();
+  const parentName = document.getElementById("certParentNameInput").value.trim();
+  const projectTitle = document.getElementById("certProjectTitleInput").value.trim();
+  const award = document.getElementById("certAwardInput").value.trim() || "Participation & Merit";
+  const certDate = document.getElementById("certDateInput").value.trim() || "12 December 2026";
+  let slNo = document.getElementById("certSlNoInput").value.trim();
+
+  if (!studentName || !projectTitle) {
+    showToast("Please enter Student Name and Science Project Title.");
+    return;
+  }
+
+  const existing = liveData.certificates || [];
+  if (!slNo) {
+    const nextNum = String(existing.length + 1).padStart(3, "0");
+    slNo = `SAIEC/SE-2026/${nextNum}`;
+  }
+
+  existing.push({
+    id: "cert_" + Date.now(),
+    slNo,
+    studentName,
+    className,
+    roll,
+    parentName,
+    projectTitle,
+    award,
+    certDate
+  });
+
+  liveData.certificates = existing;
+  await savePath("certificates", existing);
+
+  document.getElementById("certStudentNameInput").value = "";
+  document.getElementById("certStudentRollInput").value = "";
+  document.getElementById("certParentNameInput").value = "";
+  document.getElementById("certProjectTitleInput").value = "";
+  document.getElementById("certSlNoInput").value = "";
+  renderCertificatesAdminList();
+  showToast(`Added ${studentName} for Digital Certificate download!`);
+}
+
+async function deleteCertificateStudent(id) {
+  liveData.certificates = (liveData.certificates || []).filter(c => c.id !== id);
+  await savePath("certificates", liveData.certificates);
+  renderCertificatesAdminList();
+  showToast("Student removed from certificate list.");
 }
 
 async function storeNewNotice(title, date, body, photoData) {
